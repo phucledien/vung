@@ -1,6 +1,7 @@
 import SwiftUI
 import VungSwiftUI
 import VungModalExample
+import VungModalUI
 
 @main
 struct ModalDemo: App {
@@ -14,7 +15,6 @@ struct ModalView: View {
     @State private var errorMessage: String?
 
     init() {
-        // Static example model. Failure is a programmer error at app construction.
         do {
             let model = try ModalExample.model()
             _store = StateObject(wrappedValue: ModelStore(model: model))
@@ -26,25 +26,7 @@ struct ModalView: View {
         VStack(spacing: 12) {
             Text("Vung · sampled modal").font(.headline)
             Text("State: \(store.state.rawValue)").monospaced()
-            ZStack(alignment: .topLeading) {
-                Color.gray.opacity(0.1)
-                if ModalExample.route(store.state).destination != nil,
-                   let panel = ModalExample.panel(store.state),
-                   let progress = ModalExample.progress(store.state) {
-                    VStack {
-                        Text("Model-driven panel")
-                        Text("Progress: \(progress.value, specifier: "%.1f")")
-                        Button("Dismiss") { send(.dismiss) }
-                            .disabled(!ModalExample.canInteract(store.state))
-                    }
-                    .frame(width: panel.width, height: panel.height)
-                    .background(Color.blue.opacity(0.15))
-                    .clipShape(RoundedRectangle(cornerRadius: 16))
-                    .position(x: panel.x + panel.width / 2, y: panel.y + panel.height / 2)
-                    .accessibilityIdentifier("modal-panel")
-                }
-            }
-            .frame(width: 320, height: 640)
+            ModalViewport(state: store.state, dismiss: { send(.dismiss) })
             HStack {
                 Button("Present") { send(.present) }
                 Button("Dismiss / reverse") { send(.dismiss) }
