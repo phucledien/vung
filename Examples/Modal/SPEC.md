@@ -31,18 +31,20 @@ remain enabled so the demo can send reversal actions intentionally.
 
 ## Law ledger
 
-| ID | Requirement | Current evidence | Next gate |
-| --- | --- | --- | --- |
-| modal.valid-state | invalid is unreachable | EXHAUSTIVE finite explorer | Preserve status and add artifact hashes |
-| modal.route | hidden has no destination; active states have exactly one | TESTED projection cases | Projection IR and independent law |
-| modal.interaction | Only visible enables panel interaction | TESTED Boolean projection | Native hit-test and accessibility tests |
-| modal.containment | Panel rectangle stays in declared viewport at valid samples | TESTED finite projections | Geometry expression IR and scoped numeric obligations |
-| modal.reversal | Reversing direction preserves current sampled progress | TESTED all four reversal edges | Edge-law IR and later continuous refinement |
-| modal.completion | Two ticks finish uninterrupted opening/closing | TESTED expected runtime trace | Explicit bounded response law; no unconditional liveness |
+| ID | Requirement | Model scope |
+| --- | --- | --- |
+| modal.valid-state | invalid is unreachable | State |
+| modal.route | hidden has no destination; active states have exactly one | State |
+| modal.interaction | Only visible enables panel interaction | State |
+| modal.containment | Panel rectangle stays in declared viewport at valid samples | State |
+| modal.reversal | Reversing direction preserves current sampled progress | Edge |
+| modal.completion | Two ticks finish uninterrupted opening/closing | Fixed-action path |
 
-Only `modal.valid-state` is a machine-readable invariant consumed by the current
-explorer. Other IDs are specification records for upcoming obligations; do not
-claim they have EXHAUSTIVE or PROVED status from `vung check modal`.
+`vung check modal --all` evaluates the six executable laws against the same
+transition table and projection expressions used by the demo. A closed reachable
+graph yields EXHAUSTIVE per law. State and edge bounds can leave cases unchecked.
+The completion law quantifies over a two-tick continuation from reachable
+opening and closing states.
 
 ## Positive and negative witnesses
 
@@ -54,13 +56,15 @@ Negative fixture: replace openingHalf/dismiss target with invalid. The explorer
 must report REFUTED and return `present, tick, dismiss`; runtime replay must end
 at invalid. This fixture lives in tests and is never selected by the demo.
 
-Later mutations: enable interaction during closing; give a hidden state a route;
-move panel outside viewport; jump progress on reversal. Each must fail its own
-law/check, not merely modal.valid-state.
+The mutation tests also give hidden a route, enable interaction during closing,
+move the panel outside the viewport, jump progress on reversal, and stall an
+opening tick. Each mutation refutes its intended law and replays through the
+runtime.
 
 ## End-to-end acceptance
 
-Stage 0 connects model → runtime → SwiftUI store/demo, and model + law → explorer
-→ diagnostic report, with counterexample replay tests. Stage 1 closes the missing
-projection IR and native observation gaps. No continuous animation, universal UI
-fidelity, liveness without ticks or general app correctness is claimed today.
+The model drives the runtime and SwiftUI demo. The explorer reports each law and
+can emit hashed replay artifacts for refutations. The native test harness
+records TESTED evidence for actual macOS observations. The scope is a fixed
+model viewport and sampled motion. Continuous timing, unconditional liveness,
+and general app correctness remain outside the modal contract.

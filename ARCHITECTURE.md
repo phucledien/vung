@@ -7,10 +7,11 @@ produce a typed, executable intermediate representation (IR). Verification and
 runtime execution consume that representation. The MVP does **not** translate
 arbitrary Swift, SwiftUI view bodies, closures, or third-party libraries to Lean.
 
-Today the IR is intentionally only `FiniteModel<State, Action>`: a validated,
-closed transition table. Laws use an inspectable finite-state predicate AST.
-Both the runtime and explorer call `FiniteModel.step`. This removes a duplicate
-application reducer, but leaves the interpreter and compiler in the trust base.
+The executable IR contains a validated finite transition table and typed
+projection expressions. Independent laws read modeled state, fields, edges or
+fixed-action paths. The model and explorer share `FiniteModel.step` and the
+projection interpreter. Both interpreters and the compiler remain in the
+trusted base.
 
 ```mermaid
 flowchart TD
@@ -20,33 +21,37 @@ flowchart TD
     L --> V
     RT --> UI[SwiftUI adapter]
     V --> E[Explorer]
-    V -. planned .-> Z[Z3 adapter]
-    V -. planned .-> P[Lean adapter]
+    V --> Z[Z3 adapter]
+    V --> P[Lean adapter]
     UI --> N[Native conformance tests]
     E --> REP[Scoped evidence report]
+    Z --> REP
+    P --> REP
     N --> REP
 ```
 
-Solid edges describe the starter's integration. Native tests currently cover
-adapter replay and root hosting only. They do not produce the CLI's model report.
-Dashed edges are future implementations.
+Solid edges describe currently implemented integration. Native conformance
+runs separately from CLI model checks.
 
 ## Products and dependency direction
 
 | Product / target | Dependencies | Current responsibility |
 | --- | --- | --- |
-| VungCore | Swift standard library | Typed table, validation, semantics version |
-| VungLogic | Core | Boolean combinations of finite-state membership laws |
+| VungCore | Swift standard library | Typed table, projections, validation |
+| VungLogic | Core | State, edge and fixed-action path laws |
 | VungLayout | None | Finite Double rectangles and containment |
 | VungFlow | Core | Zero-or-one destination value (Core reserved for future IR) |
 | VungMotion | None | Validated progress and sampled linear interpolation |
 | VungRuntime | Core | Sequential execution and state ownership |
-| VungSwiftUI | Core, Runtime | Main-actor observable store |
+| VungConcurrency | Swift standard library | Single active request and generation checks |
+| VungDesign | System math library | Design tokens and sRGB contrast |
+| VungSwiftUI | Core, Runtime, Design | Main-actor observable store and controls |
+| Vung | Core, Layout, Motion | Checked motion and containment composition |
 | VungModalExample | Core, Logic, Layout, Flow, Motion | Example composition, not required by consumers |
 | Tools/VungVerification | None | Evidence vocabulary |
-| Tools/VungExplorer | Verification, Core, Logic | Finite reachable-state invariant checking |
-| Tools/VungLean / VungSMT | Verification | Explicit unsupported capability stubs |
-| Tools/VungCLI | Explorer, backends, Verification, example | One JSON modal check command |
+| Tools/VungExplorer | Verification, Core, Logic, Runtime | Finite exploration, canonical export, and runtime replay |
+| Tools/VungLean / VungSMT | Verification | Bounded subprocesses for finite certificates and primitive proof artifacts |
+| Tools/VungCLI | Explorer, backends, Verification, example | Per-law JSON reports and replay commands |
 
 Package dependencies are one-way: Tools and example App depend on the root;
 the root never depends on either. No solver, process launcher, network client,
@@ -63,19 +68,18 @@ separately released packages. An umbrella and concurrency module are deferred.
 6. Execute that same model through a small runtime and platform adapters.
 7. Test native observations against model projections on a declared device/OS matrix.
 
-Only steps 1, a finite subset of 2–5, and starter versions of 6–7 exist today.
+The modal and checkout exercise finite verification. The native Workbench and geometry tests exercise the runtime and platform adapters.
 
-## Scaling design (not implemented)
+## Scaling and composition
 
-Build an obligation dependency graph, cache content-addressed evidence, and
-recheck only the affected closure. Compose contracts rather than unfolding every
-primitive. Cache keys must include semantics, laws, assumptions, backend versions,
-options, bounds, proof artifacts and transitive contracts. See
-[caching and composition](docs/CACHING_AND_COMPOSITION.md).
+Finite explorer reports are content-addressed by model, law, assumptions,
+semantics, and bounds. An obligation graph drives dependency checks and
+invalidation. Proof backends rerun with a bounded process and emit their inputs
+for audit. See [caching and composition](docs/CACHING_AND_COMPOSITION.md).
 
-Verified primitives are a future library outcome, not a label for current code.
-A reusable theorem must state its numeric model and preconditions. Every use
-discharges those preconditions, and cross-domain laws remain separate obligations.
+Motion and layout compose when endpoint rectangles fit and retain their
+dimensions. `ContainedPanelMotion` discharges those conditions in Swift.
+The exact primitive proof and native render checks each retain their own scope.
 
 ## Runtime strategy and non-goals
 

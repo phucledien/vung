@@ -1,59 +1,34 @@
-# Incremental verification and composition (design only)
+# Incremental verification and composition
 
-There is no cache or dependency scheduler in the starter. Every check runs fresh.
-The following is the implementation contract for Stage 4, not existing behavior.
+`vung check modal --all --changed` and `vung check checkout --all --changed`
+reuse complete finite explorer reports whose semantic identity matches. A report
+states whether the lookup hit or missed. `vung audit modal` recomputes all selected
+laws and compares available cached counts and statuses. `--fresh` bypasses cache
+reads and writes. No external solver result is reused by the local cache.
 
-## Obligation graph
+## Identity and integrity
 
-Nodes represent laws, primitive contracts, assumptions, model fragments, backend
-encodings and evidence. Directed edges record every semantic dependency. Changes
-invalidate the transitive affected closure. Verify independent obligations in
-parallel only after identities and resource budgets are fixed.
+Each explorer cache key includes the model, law and assumption hashes, schema,
+semantics and explorer version, and both exploration bounds. A model change
+invalidates any law using that model. A law-only change invalidates its own key.
+Entries store a checksum of their canonical report. Corrupt or incomplete entries
+become misses. Local files are written atomically and are assumed to be under
+the control of the current user.
 
-## Content-addressed cache key
+## Composition
 
-```text
-key = SHA256(canonical(
-  cacheSchema, IRSchema, semanticsVersion,
-  modelFragment, law, assumptions,
-  transitiveContractHashes, dependencyEvidenceHashes,
-  backendName, backendVersion, libraryVersions,
-  compilerAndPlatformWhenRelevant, options, arithmeticMode,
-  bounds, resourcePolicy, proofArtifactHashes
-))
-```
+The obligation graph rejects missing and circular dependencies and computes the
+transitive effects of changes. The exact panel theorem depends on the weighted
+linear motion theorem. The CLI reruns the dependency and includes its artifact
+hash before it attempts the panel obligation.
 
-Include the actual elaborated semantics, not just filenames or timestamps.
-Never use Swift Hasher. An entry contains its original status, scope, provenance,
-checksums, logs and counterexample/certificate as applicable. Read validates all
-identities and integrity; writes are atomic. Artifact loss/corruption is a miss
-or error, never success. Authentication/signing for shared remote caches is an
-open design decision; initially use local caches only.
+In Swift, `ContainedPanelMotion` checks that both endpoints fit, have the same
+dimensions and are representable by the exact numeric primitive. A missing
+assumption rejects the composition at construction. Runtime correspondence to
+the mathematical model is covered by Swift tests and remains part of the trust
+boundary.
 
-Unknown/timeout entries may be stored as diagnostics but cannot satisfy proof
-gates or prevent retry under a larger budget. Reusing BOUNDED evidence for a
-larger domain is invalid. Fresh audit mode recomputes and compares conclusions.
-Explain invalidation reasons to agents; avoid opaque cached-green reports.
-
-## Assume/guarantee composition
-
-A component contract `A ⇒ G` is useful only when its caller proves A. A composite
-must show that surrounding transitions preserve A and do not interfere with G.
-Avoid circular assumption discharge; use explicit inductive invariants or an
-acyclic contract graph with justified cycles handled separately.
-
-Example: a future linear interpolation theorem preserves scalar bounds between
-endpoints under `0 ≤ p ≤ 1`. It does not imply a whole panel stays on screen.
-The composition must also constrain panel size, viewport/safe area, coordinate
-space, endpoint placement and numeric refinement. A route exclusivity contract
-does not establish that buttons are disabled during dismissal.
-
-Reusing primitive theorems can reduce work, but joint laws still need checking.
-State explosion remains possible; no constant-time verification claim is made.
-
-## Acceptance fixtures
-
-Change each key input independently and assert invalidation; corrupt/truncate an
-entry; compare fresh versus cached outcomes; enlarge the bound; upgrade backend
-semantics; alter a transitive assumption; exercise a composition where components
-pass alone but fail together. Benchmark only after these soundness checks pass.
+Run `vung benchmark` to measure 10, 100 and 1,000 independent modal obligations.
+Cold includes local writes and warm includes checksum validation. Fresh bypasses
+the cache. These synthetic obligations use a small model and do not predict
+solver performance on larger workloads.

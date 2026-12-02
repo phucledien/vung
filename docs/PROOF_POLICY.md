@@ -6,8 +6,8 @@ There is no generic PASS and no total ordering of evidence strength.
 
 | Status | Exact interpretation |
 | --- | --- |
-| PROVED | Obligation discharged under explicit assumptions by a named proof/solver trust basis; requires recorded artifacts. Not emitted by this starter. |
-| EXHAUSTIVE | Every reachable state/action edge of the declared finite model was closed and the supported state invariant held. |
+| PROVED | Obligation discharged under explicit assumptions by a named proof/solver trust basis; requires recorded artifacts. |
+| EXHAUSTIVE | Every reachable state/action edge of the declared finite model was closed and the named finite law held. |
 | BOUNDED | All cases in the named finite depth/domain were checked; unexamined cases remain. |
 | TESTED | Named executable tests or observations passed on stated samples/platforms. |
 | REFUTED | A concrete counterexample to the named property was found. |
@@ -22,17 +22,16 @@ checked certificate) in provenance. An SMT `unsat` answer without a replayable
 encoding, version, options and explicit trust basis is insufficient. EXHAUSTIVE
 is a finite-domain result, not a weaker spelling of an unbounded theorem.
 
-The enum defines the full planned vocabulary. Current explorer paths emit only
-EXHAUSTIVE, BOUNDED, REFUTED, UNKNOWN and ERROR. Backend stubs emit UNSUPPORTED.
-Native/unit test results are described as TESTED in documentation, not merged
-into the CLI model report. TIMEOUT handling and proof backends are not implemented.
+Native and unit tests produce TESTED evidence. The explorer reports finite
+results independently from solver and kernel runs. Missing executables and
+unsupported toolchain versions stay visible.
 
 ## Acceptance and exit behavior
 
-The current `check modal` command exits 0 only for EXHAUSTIVE (or future PROVED),
-1 for REFUTED, and 2 for inconclusive/unsupported/error results. Help exits 0.
-Invalid syntax exits 2. Startup exceptions currently emit an ERROR diagnostic on
-stderr rather than a JSON report; a uniform error envelope is future work.
+`check` exits 0 when each selected law is EXHAUSTIVE or PROVED, 1 when any law is
+REFUTED, and 2 for inconclusive or unsupported results. Invalid syntax and
+malformed inputs exit 2 with an error on stderr. `replay` exits 0 after reproducing
+the recorded refutation and 2 when it rejects the file. Help exits 0.
 
 Future gates specify a required evidence class **per law**, with its assumptions
 and scope. TESTED must not satisfy an unbounded proof gate. BOUNDED can satisfy
@@ -40,12 +39,12 @@ only an explicitly bounded gate. A suite cannot hide a refutation or missing
 evidence behind a successful aggregate. Cache reuse preserves the original
 status and provenance; it does not upgrade it.
 
-## Proof integrity (future backend requirement)
+## Proof integrity
 
-- Pin Lean, libraries and Z3 versions and record invocation options.
+- Use pinned Lean 4.19.0 and its bundled libraries. Record the actual Z3 version and invocation options.
 - Keep theorem statements, model/law hashes and assumption sets bound together.
 - Reject `sorry`, `admit`, unauthorized axioms and hidden unsafe proof shortcuts.
-  Audit imported theorem dependencies; text search alone is insufficient.
+  Current Lean artifacts must have an empty transitive axiom audit.
 - Replay Lean proofs with the kernel and record trusted axioms. Record SMT
   encodings and countermodels; replay counterexamples in reference execution.
 - Process exits, timeouts, unknown and unsupported constructs fail closed.
