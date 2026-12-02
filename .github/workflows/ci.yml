@@ -1,0 +1,43 @@
+name: Starter checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Runtime and native adapter tests
+        run: swift test
+      - name: Explorer and counterexample tests
+        run: swift test --package-path Tools
+      - name: CLI status and exit contract
+        run: python3 scripts/check_cli.py
+      - name: Production boundaries and documentation links
+        run: python3 scripts/check_structure.py
+      - name: Native demo compilation
+        run: swift build --package-path Examples/Modal/App
+      - name: Whitespace
+        run: git diff --check
+  linux:
+    runs-on: ubuntu-24.04
+    container: swift:6.0
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: swift --version
+      - name: Portable runtime tests (SwiftUI excluded)
+        run: swift test
+      - name: Portable explorer tests
+        run: swift test --package-path Tools
+      - name: Modal finite-state check
+        run: swift run --package-path Tools vung check modal
