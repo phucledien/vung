@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Vung logo with a V and a verification check</title>
+  <rect width="128" height="128" rx="30" fill="#102923"/>
+  <path d="M25 31 L51 96 H66 L94 31 H77 L59 76 L42 31 Z" fill="#c8f4dc"/>
+  <path d="M76 75 L88 87 L110 59" fill="none" stroke="#65dbaa" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

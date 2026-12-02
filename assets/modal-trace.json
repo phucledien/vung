@@ -1,0 +1,119 @@
+[
+  {
+    "action" : "initial",
+    "interactive" : false,
+    "panel" : [
+      20,
+      400,
+      280,
+      240
+    ],
+    "progress" : 0,
+    "route" : "none",
+    "state" : "hidden"
+  },
+  {
+    "action" : "present",
+    "interactive" : false,
+    "panel" : [
+      20,
+      400,
+      280,
+      240
+    ],
+    "progress" : 0,
+    "route" : "modal",
+    "state" : "opening"
+  },
+  {
+    "action" : "tick",
+    "interactive" : false,
+    "panel" : [
+      20,
+      300,
+      280,
+      240
+    ],
+    "progress" : 0.5,
+    "route" : "modal",
+    "state" : "openingHalf"
+  },
+  {
+    "action" : "dismiss",
+    "interactive" : false,
+    "panel" : [
+      20,
+      300,
+      280,
+      240
+    ],
+    "progress" : 0.5,
+    "route" : "modal",
+    "state" : "closingHalf"
+  },
+  {
+    "action" : "present",
+    "interactive" : false,
+    "panel" : [
+      20,
+      300,
+      280,
+      240
+    ],
+    "progress" : 0.5,
+    "route" : "modal",
+    "state" : "openingHalf"
+  },
+  {
+    "action" : "tick",
+    "interactive" : true,
+    "panel" : [
+      20,
+      200,
+      280,
+      240
+    ],
+    "progress" : 1,
+    "route" : "modal",
+    "state" : "visible"
+  },
+  {
+    "action" : "dismiss",
+    "interactive" : false,
+    "panel" : [
+      20,
+      200,
+      280,
+      240
+    ],
+    "progress" : 1,
+    "route" : "modal",
+    "state" : "closing"
+  },
+  {
+    "action" : "tick",
+    "interactive" : false,
+    "panel" : [
+      20,
+      300,
+      280,
+      240
+    ],
+    "progress" : 0.5,
+    "route" : "modal",
+    "state" : "closingHalf"
+  },
+  {
+    "action" : "tick",
+    "interactive" : false,
+    "panel" : [
+      20,
+      400,
+      280,
+      240
+    ],
+    "progress" : 0,
+    "route" : "none",
+    "state" : "hidden"
+  }
+]

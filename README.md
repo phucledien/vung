@@ -1,100 +1,157 @@
-# vung.
+<p align="center">
+  <a href="assets/logo.svg"><img src="assets/hero.svg" alt="Vung. Don't just build it. Prove it. Agent-native verification for Swift applications." width="100%" /></a>
+</p>
 
-**Don't just build it. Prove it.**
+<p align="center">
+  <a href="https://github.com/phucledien/vung/actions/workflows/ci.yml"><img src="https://github.com/phucledien/vung/actions/workflows/ci.yml/badge.svg?branch=main" alt="Starter checks on main" /></a>
+  <img src="https://img.shields.io/badge/Swift-6.0%2B-F05138?logo=swift&amp;logoColor=white" alt="Swift 6.0 or later" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-78C99C" alt="MIT license" /></a>
+</p>
 
-Vung (from Vietnamese **vững**, meaning solid or steadfast) is an experimental,
-agent-native Swift formal verification framework for interactive applications.
-The goal is reusable, verifiable primitives for logic, layout, flow, and motion.
-The tagline is a direction, **not a claim that this starter is formally proved**.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#modal-walkthrough">Demo</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="PLAN.md">Roadmap</a> ·
+  <a href="#documentation">Docs</a>
+</p>
 
-## What works today
+Vung, from Vietnamese **vững** (solid or steadfast), is an experimental,
+agent-native Swift verification framework for interactive applications. Write
+the laws independently, then verify and run the same executable model. The
+starter checks a finite modal invariant and drives a native SwiftUI demo.
 
-- A small executable, typed finite-state IR with validated transition tables.
-- A runtime and breadth-first explorer using the same transition semantics.
-- An independently written modal state invariant, with a replayable negative fixture.
-- Small rectangle, exclusive-route, and sampled linear-motion primitives.
-- A SwiftUI observable adapter and a runnable macOS modal demo with manual ticks.
-- Separate development tools with explicit evidence statuses and JSON output.
+## Modal walkthrough
 
-**No Lean proofs, Z3 integration, continuous animation verification, incremental
-cache, general-purpose Swift DSL, code generator, or fully verified runtime exist
-yet.** Layout/motion projections are Swift functions tested at finite samples;
-they are not yet represented in an exported symbolic IR. See [PLAN.md](PLAN.md).
+<p align="center">
+  <img src="assets/modal-demo.gif" alt="The modal opens halfway, reverses toward closing, reopens, becomes interactive, and closes." width="100%" />
+</p>
 
-## Run the vertical slice
+[Static preview](assets/modal-demo-preview.png) · [Runtime trace](assets/modal-trace.json) · [Modal specification](Examples/Modal/SPEC.md)
 
-Requires a Swift 6 toolchain; native UI targets require an Apple SDK. The package
-declares macOS 14 / iOS 17 minimums. See [validation](docs/VALIDATION.md) for the
-actual tested environment rather than assuming every declared platform passed.
+The animation illustrates discrete samples from the actual modal model. The native
+SwiftUI demo runs separately and advances through the same states with manual ticks.
+[Regenerate the artwork](assets/README.md).
+
+## Quick start
+
+Requires Swift 6. The native demo requires macOS and an Apple SDK. The package
+declares macOS 14 and iOS 17 minimums. See [tested platforms](docs/VALIDATION.md).
 
 ```sh
+git clone https://github.com/phucledien/vung.git
+cd vung
 swift test
 swift test --package-path Tools
 swift run --package-path Tools vung check modal
 swift run --package-path Examples/Modal/App VungModalDemo
 ```
 
-The explorer should report `EXHAUSTIVE` for `modal.valid-state`, with **6 reachable
-states and 18 checked state/action edges**. That means the finite model never
-reaches `.invalid`, under the listed assumptions. It does not certify the whole
-application, native rendering, liveness, or continuous time.
+The explorer returns a JSON report. Its key fields for the starter modal are:
+
+```json
+{
+  "law": "modal.valid-state",
+  "status": "EXHAUSTIVE",
+  "visitedStates": 6,
+  "checkedTransitions": 18
+}
+```
+
+`EXHAUSTIVE` means the checker closed the reachable state graph and confirmed
+that the invariant holds under the reported assumptions. Native rendering,
+liveness and continuous time are outside that check's scope. A deliberately
+broken transition produces the counterexample `present → tick → dismiss`,
+which the test suite replays through the runtime.
+
+## Architecture
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="Independent laws and executable typed IR feed development verification. The same IR feeds the Swift runtime and native SwiftUI adapter." width="100%" />
+</p>
+
+The model defines **what can happen**. Independent laws define **what must
+hold**. The explorer and runtime share one typed transition table. The SwiftUI
+adapter observes runtime state. Development tools live in a separate Swift
+package, so production targets can ship without a solver.
+[Architecture details](ARCHITECTURE.md) · [Trust boundaries](docs/TRUST_BOUNDARIES.md)
+
+### Adopt one product at a time
+
+| Product | Starter building block | Vung dependencies |
+| --- | --- | --- |
+| `VungLogic` | Inspectable finite-state predicates | Core |
+| `VungLayout` | Finite rectangles and containment | None |
+| `VungFlow` | Zero-or-one destination | Core |
+| `VungMotion` | Validated progress and sampled linear interpolation | None |
+
+The package also exports `VungCore`, `VungRuntime`, `VungSwiftUI`, and the
+example-only `VungModalExample`. Select products in your application's
+`Package.swift` target dependencies:
+
+```swift
+.product(name: "VungLogic", package: "vung"),
+.product(name: "VungRuntime", package: "vung")
+```
+
+### Evidence and limits
+
+| Status | What it says |
+| --- | --- |
+| `EXHAUSTIVE` | The supported invariant holds on a closed, declared finite graph. |
+| `BOUNDED` | The property held through the named bound. |
+| `TESTED` | Named samples or observations passed. |
+| `REFUTED` | A concrete violation was found. |
+| `PROVED` | An obligation was discharged by a named proof or solver trust basis. Reserved for future backends. |
+
+Current native evidence covers adapter replay and a hosting smoke test. Layout
+and motion projections are Swift functions with finite sample tests. The
+interpreter remains part of the trusted base. See the [proof policy](docs/PROOF_POLICY.md)
+for inconclusive outcomes and acceptance rules.
+
+<details>
+<summary>Backend availability and future commands</summary>
 
 ```sh
 swift run --package-path Tools vung check modal --backend lean
 swift run --package-path Tools vung check modal --backend z3
 ```
 
-These report `UNSUPPORTED` and exit 2, deliberately. `init`, `prove`, `audit`,
-`replay`, `check --changed`, and `check --all` are roadmap commands, not available
-commands. Counterexample replay currently exists as a test, not a CLI command.
+Both report `UNSUPPORTED` and exit 2. The current CLI supports `check modal`.
+Commands such as `prove`, `audit`, `replay`, and `check --changed` are on the
+roadmap, along with continuous motion proofs, symbolic projections and
+incremental caching. APIs are experimental and subject to change.
 
-## Adopt only what you need
+</details>
 
-The root Swift package exports independently selectable `VungLogic`, `VungLayout`,
-`VungFlow`, and `VungMotion` products, plus `VungCore`, `VungRuntime`, `VungSwiftUI`,
-and an explicitly example-only `VungModalExample`. There is no required umbrella
-product. Layout and Motion have no other Vung dependencies. Logic and Flow depend
-only on Core. SwiftUI depends on Core and Runtime, not on the modal example.
+## Documentation
 
-```swift
-// In an application's Package.swift target dependencies after adding Vung:
-.product(name: "VungLogic", package: "vung"),
-.product(name: "VungRuntime", package: "vung")
-```
-
-Production targets have no dependency on `Tools/`. The explorer, Lean/Z3 adapter
-stubs, and CLI live in that separate Swift package; solvers will remain development
-dependencies. APIs are experimental, unversioned, and not source-stable.
-
-## Design map
-
-| Document | Purpose |
+| Start here | Go deeper |
 | --- | --- |
-| [PLAN.md](PLAN.md) | Stages, acceptance gates, and first implementation tasks |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Packages, shared IR, runtime, backend boundaries |
-| [Semantics](docs/SEMANTICS.md) | Exact current execution semantics and numeric limits |
-| [IR evolution](docs/IR.md) | Typed IR fragment and path to symbolic expressions |
-| [Trust boundaries](docs/TRUST_BOUNDARIES.md) | What each result relies on and excludes |
-| [Specification policy](docs/SPEC_POLICY.md) | Law ownership, spec changes, anti-vacuity rules |
-| [Proof policy](docs/PROOF_POLICY.md) | Evidence statuses, acceptance, proof audit rules |
-| [Agent workflow](docs/AGENT_WORKFLOW.md) | Law → model → evidence → review loop |
-| [Caching and composition](docs/CACHING_AND_COMPOSITION.md) | Dependency keys and assume/guarantee design |
-| [Native conformance](docs/NATIVE_CONFORMANCE.md) | SwiftUI test scope and remaining harness work |
-| [Modal specification](Examples/Modal/SPEC.md) | First end-to-end slice and limitations |
-| [Validation](docs/VALIDATION.md) | Actual checks and remaining blockers |
+| [Implementation plan](PLAN.md) | [Validation record](docs/VALIDATION.md) |
+| [Architecture](ARCHITECTURE.md) | [Typed IR evolution](docs/IR.md) |
+| [Execution semantics](docs/SEMANTICS.md) | [Trust boundaries](docs/TRUST_BOUNDARIES.md) |
+| [Specification policy](docs/SPEC_POLICY.md) | [Proof and evidence policy](docs/PROOF_POLICY.md) |
+| [Agent workflow](docs/AGENT_WORKFLOW.md) | [Caching and composition](docs/CACHING_AND_COMPOSITION.md) |
+| [Modal specification](Examples/Modal/SPEC.md) | [Native conformance](docs/NATIVE_CONFORMANCE.md) |
 
-## Repository layout
+<details>
+<summary>Repository map</summary>
 
 ```text
-Sources/                  Production-sized building blocks and SwiftUI adapter
-Tests/                    Runtime, primitive, adapter, native hosting smoke tests
-Tools/Sources/            Explorer, result vocabulary, CLI, Lean/Z3 stubs
-Tools/Tests/              Exhaustion, limits, mutation and replay checks
-Examples/Modal/Model/     Shared modal model and independent state invariant
-Examples/Modal/App/       Separate runnable macOS SwiftUI example
-docs/                     Contracts, trust, policies, and implementation guidance
-.github/workflows/        Package tests, CLI checks and example compilation
+Sources/           Production products and SwiftUI adapter
+Tests/             Runtime, projection, adapter and hosting checks
+Tools/             Explorer, JSON CLI and backend targets
+Examples/Modal/    Shared model, specification and native demo
+docs/              Semantics, trust boundaries and working policies
+assets/            README artwork, animation and trace
+scripts/           Checks and asset generation
+.github/workflows/ macOS and Linux starter checks
 ```
 
-Contributions start with [AGENTS.md](AGENTS.md). Vung is released under the
-[MIT License](LICENSE).
+</details>
+
+## Contributing and license
+
+Start with [AGENTS.md](AGENTS.md) and the relevant specification. Vung is
+released under the [MIT License](LICENSE).
