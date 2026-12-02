@@ -14,11 +14,13 @@ let package = Package(
         .target(name: "VungExplorer", dependencies: [
             "VungVerification", .product(name: "VungCore", package: "Vung"),
             .product(name: "VungLogic", package: "Vung"),
+            .product(name: "VungRuntime", package: "Vung"),
         ]),
         .target(name: "VungLean", dependencies: ["VungVerification"]),
         .target(name: "VungSMT", dependencies: ["VungVerification"]),
         .executableTarget(name: "VungCLI", dependencies: [
             "VungExplorer", "VungLean", "VungSMT", "VungVerification",
+            .product(name: "VungCore", package: "Vung"),
             .product(name: "VungModalExample", package: "Vung"),
         ]),
         .testTarget(name: "VungToolsTests", dependencies: [

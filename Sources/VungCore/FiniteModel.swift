@@ -1,6 +1,7 @@
 /// Versioned semantics for the initial, deliberately finite IR fragment.
 public enum VungSemantics {
     public static let version = "finite-table-v0"
+    public static let projectionVersion = "finite-projections-v1"
 }
 
 public enum ModelError: Error, Equatable {
