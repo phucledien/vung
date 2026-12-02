@@ -23,21 +23,59 @@ starter checks a finite modal invariant and drives a native SwiftUI demo.
 
 ## Verification walkthrough
 
-An interruptible modal gives the verification layer four questions to answer.
-Can it reach an invalid state? Does the panel fit? Does the route follow the
-model? Does reversal preserve progress?
+The same interruptible modal gives Logic, UI / Layout, Flow, and Motion a
+concrete behavior to check. The GIF walks through one illustrated example per
+domain. Open an example below to inspect it at your own pace.
 
 <p align="center">
-  <img src="assets/modal-demo.gif" alt="Vung checks a modal state invariant, panel containment, route changes, and sampled motion. An injected logic fault is refuted and replayed, then the restored model checks out." width="100%" />
+  <img src="assets/modal-demo.gif" alt="Four illustrated verification examples: a state graph, viewport containment, route snapshots, and a plot of sampled progress." width="100%" />
 </p>
 
 [Static preview](assets/modal-demo-preview.png) · [Generated evidence](assets/verification-evidence.json) · [Modal specification](Examples/Modal/SPEC.md)
 
-The explorer checks the logic invariant exhaustively. UI layout, flow, and motion
-use sampled checks of model projections. Change one transition and the same law
-returns `REFUTED`. The runtime replays `present → tick → dismiss` and reaches
-`invalid`. With the original transition restored, that trace ends at
-`closingHalf`. [Regenerate the walkthrough](assets/README.md).
+<details>
+<summary><strong>Logic</strong> · The dismiss event must never reach an invalid state</summary>
+
+![State graph showing present, tick, and dismiss ending at closingHalf, with a faulty dismiss edge branching to invalid.](assets/example-logic.png)
+
+The explorer checks all 6 reachable states and 18 edges in the original model.
+Swap one dismiss edge and it returns `REFUTED` with the replayable trace
+`present → tick → dismiss`.
+
+</details>
+
+<details>
+<summary><strong>UI / Layout</strong> · Moving the panel 40 points right makes it overflow</summary>
+
+![Two 320 by 640 point viewports. The original panel ends at x=300. The shifted panel ends at x=340, 20 points outside the viewport.](assets/example-layout.png)
+
+The same containment check accepts the original model rectangle and rejects
+the shifted rectangle. The illustrated viewport is fixed at 320 × 640 points.
+
+</details>
+
+<details>
+<summary><strong>Flow</strong> · The modal keeps its route during reversal</summary>
+
+![Four screen snapshots show no route while hidden, an active modal route while opening and reversing, then no route when hidden again.](assets/example-flow.png)
+
+The runtime trace keeps the modal route active while the panel reverses. It
+clears the route once the modal reaches the hidden state.
+
+</details>
+
+<details>
+<summary><strong>Motion</strong> · Reversing twice preserves the halfway sample</summary>
+
+![Discrete progress plot across present, tick, dismiss, present, and tick. The three middle samples stay at 0.5.](assets/example-motion.png)
+
+Dismiss at progress 0.5, then present again. Both events preserve the sampled
+position. The next tick advances progress to 1.0.
+
+</details>
+
+Logic uses exhaustive finite exploration. UI / Layout, Flow, and Motion use
+sampled model checks. [Regenerate the walkthrough](assets/README.md).
 
 ## Quick start
 

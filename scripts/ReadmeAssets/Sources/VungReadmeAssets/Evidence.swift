@@ -50,6 +50,9 @@ struct DemoEvidence: Encodable {
         let viewportWidth: Double
         let viewportHeight: Double
         let checkedSamples: Int
+        let panel: Sample
+        let shiftedX: Double
+        let overflow: Double
     }
 
     struct Flow: Encodable {
@@ -102,9 +105,12 @@ struct DemoEvidence: Encodable {
                       return false
                   }
                   return viewport.contains(panel)
-              }) else { throw DemoError.failedChecks }
+              }), let panel = samples.first(where: { $0.state == ModalState.visible.rawValue }),
+              let shifted = Rect(x: panel.x + 40, y: panel.y, width: panel.width, height: panel.height),
+              !viewport.contains(shifted) else { throw DemoError.failedChecks }
         layout = Layout(status: "TESTED", viewportWidth: viewport.width, viewportHeight: viewport.height,
-                        checkedSamples: samples.count)
+                        checkedSamples: samples.count, panel: panel, shiftedX: shifted.x,
+                        overflow: shifted.x + shifted.width - viewport.width)
 
         let expectedRoutes = ["none", "modal", "modal", "modal", "modal", "modal", "modal", "modal", "none"]
         guard samples.map(\.route) == expectedRoutes else { throw DemoError.failedChecks }
@@ -123,7 +129,8 @@ struct DemoEvidence: Encodable {
         let mutant = try FiniteModel(states: model.states, actions: model.actions,
                                     initial: model.initial, transitions: changedTransitions)
         let failure = try Explorer.check(mutant, law: ModalExample.validity)
-        guard failure.status == .refuted, let actions = failure.counterexample, let violation = failure.violatingState else {
+        guard failure.status == .refuted, let actions = failure.counterexample,
+              actions == [.present, .tick, .dismiss], let violation = failure.violatingState else {
             throw DemoError.invalidCounterexample
         }
         let originalReplay = try Self.replay(actions, on: model)

@@ -38,6 +38,18 @@
   },
   "layout" : {
     "checkedSamples" : 9,
+    "overflow" : 20,
+    "panel" : {
+      "action" : "tick",
+      "height" : 240,
+      "progress" : 1,
+      "route" : "modal",
+      "state" : "visible",
+      "width" : 280,
+      "x" : 20,
+      "y" : 200
+    },
+    "shiftedX" : 60,
     "status" : "TESTED",
     "viewportHeight" : 640,
     "viewportWidth" : 320

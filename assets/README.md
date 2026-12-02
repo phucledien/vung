@@ -5,14 +5,19 @@
 - `architecture.svg`: current shared-model architecture with planned backends marked.
 - `modal-demo.gif`: the verification walkthrough for Logic, UI / Layout, Flow, and Motion.
 - `modal-demo-preview.png`: the static overview frame.
-- `verification-evidence.json`: explorer results, sampled checks, and the replay before and after the injected fault.
+- `example-logic.png`: the original dismiss path and the injected edge to an invalid state.
+- `example-layout.png`: the original panel and a shifted panel crossing the viewport edge.
+- `example-flow.png`: modal route snapshots from opening through reversal to dismissal.
+- `example-motion.png`: sampled progress through two consecutive reversals.
+- `verification-evidence.json`: explorer results, sampled checks, the layout fault, and the replay before and after the injected logic fault.
 
 The renderer runs the finite explorer against the original and mutated transition
 tables. Its layout, route, and progress checks use a finite trace from the runtime.
-The geometry illustration uses logical points from the model. Frame timing is
-for reading the report. Native testing and continuous motion are separate work.
+The layout example also checks a 40 point horizontal shift using the same model
+containment function. Frame timing is for reading the graphics. Native testing
+and continuous motion are separate work.
 
-Regenerate the GIF, static preview, and evidence on macOS using Swift and system frameworks:
+Regenerate the GIF, static examples, and evidence on macOS using Swift and system frameworks:
 
 ```sh
 swift run --package-path scripts/ReadmeAssets VungReadmeAssets assets
