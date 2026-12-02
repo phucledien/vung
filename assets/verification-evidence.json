@@ -1,0 +1,168 @@
+{
+  "counterexample" : {
+    "actions" : [
+      "present",
+      "tick",
+      "dismiss"
+    ],
+    "after" : [
+      "hidden",
+      "opening",
+      "openingHalf",
+      "invalid"
+    ],
+    "before" : [
+      "hidden",
+      "opening",
+      "openingHalf",
+      "closingHalf"
+    ],
+    "changedEdge" : "openingHalf + dismiss -> invalid",
+    "law" : "modal.valid-state",
+    "status" : "REFUTED"
+  },
+  "flow" : {
+    "checkedSamples" : 9,
+    "expectedRoutes" : [
+      "none",
+      "modal",
+      "modal",
+      "modal",
+      "modal",
+      "modal",
+      "modal",
+      "modal",
+      "none"
+    ],
+    "status" : "TESTED"
+  },
+  "layout" : {
+    "checkedSamples" : 9,
+    "status" : "TESTED",
+    "viewportHeight" : 640,
+    "viewportWidth" : 320
+  },
+  "logic" : {
+    "checkedEdges" : 18,
+    "law" : "modal.valid-state",
+    "reachableStates" : 6,
+    "semantics" : "finite-table-v0",
+    "status" : "EXHAUSTIVE"
+  },
+  "motion" : {
+    "progressSamples" : [
+      0,
+      0,
+      0.5,
+      0.5,
+      0.5,
+      1,
+      1,
+      0.5,
+      0
+    ],
+    "reversalPairs" : [
+      [
+        0.5,
+        0.5
+      ],
+      [
+        0.5,
+        0.5
+      ]
+    ],
+    "status" : "TESTED"
+  },
+  "trace" : [
+    {
+      "action" : "initial",
+      "height" : 240,
+      "progress" : 0,
+      "route" : "none",
+      "state" : "hidden",
+      "width" : 280,
+      "x" : 20,
+      "y" : 400
+    },
+    {
+      "action" : "present",
+      "height" : 240,
+      "progress" : 0,
+      "route" : "modal",
+      "state" : "opening",
+      "width" : 280,
+      "x" : 20,
+      "y" : 400
+    },
+    {
+      "action" : "tick",
+      "height" : 240,
+      "progress" : 0.5,
+      "route" : "modal",
+      "state" : "openingHalf",
+      "width" : 280,
+      "x" : 20,
+      "y" : 300
+    },
+    {
+      "action" : "dismiss",
+      "height" : 240,
+      "progress" : 0.5,
+      "route" : "modal",
+      "state" : "closingHalf",
+      "width" : 280,
+      "x" : 20,
+      "y" : 300
+    },
+    {
+      "action" : "present",
+      "height" : 240,
+      "progress" : 0.5,
+      "route" : "modal",
+      "state" : "openingHalf",
+      "width" : 280,
+      "x" : 20,
+      "y" : 300
+    },
+    {
+      "action" : "tick",
+      "height" : 240,
+      "progress" : 1,
+      "route" : "modal",
+      "state" : "visible",
+      "width" : 280,
+      "x" : 20,
+      "y" : 200
+    },
+    {
+      "action" : "dismiss",
+      "height" : 240,
+      "progress" : 1,
+      "route" : "modal",
+      "state" : "closing",
+      "width" : 280,
+      "x" : 20,
+      "y" : 200
+    },
+    {
+      "action" : "tick",
+      "height" : 240,
+      "progress" : 0.5,
+      "route" : "modal",
+      "state" : "closingHalf",
+      "width" : 280,
+      "x" : 20,
+      "y" : 300
+    },
+    {
+      "action" : "tick",
+      "height" : 240,
+      "progress" : 0,
+      "route" : "none",
+      "state" : "hidden",
+      "width" : 280,
+      "x" : 20,
+      "y" : 400
+    }
+  ]
+}

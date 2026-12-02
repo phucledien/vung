@@ -4,7 +4,10 @@ import PackageDescription
 let package = Package(
     name: "VungTools",
     platforms: [.macOS(.v14)],
-    products: [.executable(name: "vung", targets: ["VungCLI"])],
+    products: [
+        .executable(name: "vung", targets: ["VungCLI"]),
+        .library(name: "VungExplorer", targets: ["VungExplorer"]),
+    ],
     dependencies: [.package(name: "Vung", path: "..")],
     targets: [
         .target(name: "VungVerification"),

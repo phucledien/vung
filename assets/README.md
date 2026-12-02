@@ -3,20 +3,21 @@
 - `logo.svg`: original V/check monogram, editable vector.
 - `hero.svg`: wordmark and project introduction.
 - `architecture.svg`: current shared-model architecture with planned backends marked.
-- `modal-demo.gif`: illustrative rendering of actual executable modal state/projection data.
-- `modal-demo-preview.png`: a static GIF frame for preview and reduced-motion viewing.
-- `modal-trace.json`: the exact runtime states/actions used by the GIF.
+- `modal-demo.gif`: the verification walkthrough for Logic, UI / Layout, Flow, and Motion.
+- `modal-demo-preview.png`: the static overview frame.
+- `verification-evidence.json`: explorer results, sampled checks, and the replay before and after the injected fault.
 
-The GIF is **not a SwiftUI screen recording**, continuous animation proof or native
-conformance result. Frame timing is for presentation only; the model uses manual
-ticks. It illustrates presentation, interruption, reversal and dismissal.
+The renderer runs the finite explorer against the original and mutated transition
+tables. Its layout, route, and progress checks use a finite trace from the runtime.
+The geometry illustration uses logical points from the model. Frame timing is
+for reading the report. Native testing and continuous motion are separate work.
 
-Regenerate the GIF, static preview and trace on macOS using only system frameworks:
+Regenerate the GIF, static preview, and evidence on macOS using Swift and system frameworks:
 
 ```sh
 swift run --package-path scripts/ReadmeAssets VungReadmeAssets assets
 ```
 
-The renderer imports the real `VungModalExample` and `VungRuntime` products.
-Do not duplicate transitions in the artwork. SVGs are hand-authored vectors.
-All repository assets are covered by the root MIT license.
+The renderer uses `VungModalExample`, `VungRuntime`, and the development-only
+`VungExplorer` product. SVGs are hand-authored vectors. The root MIT license
+covers all repository assets.

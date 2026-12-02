@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
-  <a href="#modal-walkthrough">Demo</a> ·
+  <a href="#verification-walkthrough">Demo</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="PLAN.md">Roadmap</a> ·
   <a href="#documentation">Docs</a>
@@ -21,17 +21,23 @@ agent-native Swift verification framework for interactive applications. Write
 the laws independently, then verify and run the same executable model. The
 starter checks a finite modal invariant and drives a native SwiftUI demo.
 
-## Modal walkthrough
+## Verification walkthrough
+
+An interruptible modal gives the verification layer four questions to answer.
+Can it reach an invalid state? Does the panel fit? Does the route follow the
+model? Does reversal preserve progress?
 
 <p align="center">
-  <img src="assets/modal-demo.gif" alt="The modal opens halfway, reverses toward closing, reopens, becomes interactive, and closes." width="100%" />
+  <img src="assets/modal-demo.gif" alt="Vung checks a modal state invariant, panel containment, route changes, and sampled motion. An injected logic fault is refuted and replayed, then the restored model checks out." width="100%" />
 </p>
 
-[Static preview](assets/modal-demo-preview.png) · [Runtime trace](assets/modal-trace.json) · [Modal specification](Examples/Modal/SPEC.md)
+[Static preview](assets/modal-demo-preview.png) · [Generated evidence](assets/verification-evidence.json) · [Modal specification](Examples/Modal/SPEC.md)
 
-The animation illustrates discrete samples from the actual modal model. The native
-SwiftUI demo runs separately and advances through the same states with manual ticks.
-[Regenerate the artwork](assets/README.md).
+The explorer checks the logic invariant exhaustively. UI layout, flow, and motion
+use sampled checks of model projections. Change one transition and the same law
+returns `REFUTED`. The runtime replays `present → tick → dismiss` and reaches
+`invalid`. With the original transition restored, that trace ends at
+`closingHalf`. [Regenerate the walkthrough](assets/README.md).
 
 ## Quick start
 
