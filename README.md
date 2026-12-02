@@ -11,6 +11,8 @@
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
   <a href="#workbench">Workbench</a> ·
+  <a href="#swift-examples">Swift examples</a> ·
+  <a href="#benchmark">Benchmark</a> ·
   <a href="#verification-walkthrough">Demo</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="PLAN.md">Roadmap</a> ·
@@ -137,6 +139,115 @@ swift run --package-path Tools vung check checkout --all
 | Components | Edit a setting with the shared button and card styles. Disable editing to inspect the control state. |
 
 [Workbench guide](Examples/Workbench/README.md) · [Example laws and test cases](Examples/Workbench/SPEC.md)
+
+## Swift examples
+
+Add `.package(url: "https://github.com/phucledien/vung.git", branch: "main")`
+to your Swift package dependencies. Add the `Vung` product to the target for
+these examples and also add `VungWorkbenchExample` for the checkout snippet.
+Run the checkout and motion snippets as separate SwiftPM executables. Use the
+card in an iOS or macOS SwiftUI target.
+
+### Ignore a late checkout reply
+
+A reply for a cancelled payment attempt must leave the active retry unchanged.
+Replay that sequence through the same model that drives the Workbench.
+
+```swift
+import VungRuntime
+import VungWorkbenchExample
+
+var checkout = Machine(model: try Checkout.model())
+let actions: [CheckoutAction] = [
+    .add, .openCart, .forward, .forward, .submit, .cancel, .submit,
+]
+for action in actions {
+    try checkout.send(action)
+}
+
+let pending = checkout.state
+let afterLateReply = try checkout.send(.successFirst)
+precondition(pending.route == .submitting && afterLateReply == pending)
+
+let completed = try checkout.send(.successSecond)
+precondition(completed.route == .complete && completed.receipts == 1)
+print("\(completed.route.rawValue): \(completed.receipts) receipt")
+```
+
+The snippet prints `complete: 1 receipt`. The CLI checks the same stale-reply
+law across all 120 reachable states and 1,560 action edges. [Checkout model and laws](Examples/Workbench/Model/Checkout.swift)
+
+```sh
+swift run --package-path Tools vung check checkout --law checkout.stale-reply
+```
+
+### Sample a contained panel
+
+Move a fixed-size panel between two positions inside the viewport.
+`ContainedPanelMotion` checks the endpoints and dimensions at construction.
+
+```swift
+import Vung
+import VungLayout
+import VungMotion
+
+guard let viewport = IntegralRect(x: 0, y: 0, width: 320, height: 640),
+      let start = IntegralRect(x: 20, y: 400, width: 280, height: 240),
+      let end = IntegralRect(x: 20, y: 200, width: 280, height: 240),
+      let motion = ContainedPanelMotion(viewport: viewport, from: start, to: end),
+      let halfway = MotionFraction(500) else {
+    fatalError("Invalid panel geometry or sample fraction.")
+}
+
+let panel = motion.sample(at: halfway)
+print(panel.x.logicalPoints, panel.y.logicalPoints)
+```
+
+The midpoint prints `20.0 300.0` in logical points. [Exact layout inspector](Examples/Workbench/App/Sources/MotionView.swift)
+
+### Apply the Workbench design tokens
+
+Wrap a review action in a shared card and button style. The button style applies
+a minimum 44-point target in both dimensions.
+
+```swift
+import SwiftUI
+import VungSwiftUI
+
+struct ReviewOrderCard: View {
+    let canReview: Bool
+    let onReview: () -> Void
+
+    var body: some View {
+        VungCard {
+            Button("Review order", action: onReview)
+                .buttonStyle(VungButtonStyle())
+                .disabled(!canReview)
+        }
+    }
+}
+```
+
+[Workbench component gallery](Examples/Workbench/App/Sources/ComponentView.swift)
+
+## Benchmark
+
+One Swift 6.4.2 debug run on Apple Silicon macOS 27.0.1 repeated a small finite
+modal law with distinct obligation IDs. Timings cover checking and cache work
+after key construction. [Validation record](docs/VALIDATION.md#synthetic-explorer-benchmark)
+
+| Obligations | Cold cache with writes | Warm cache with integrity checks | Fresh check |
+| --- | ---: | ---: | ---: |
+| 10 | 24 ms | 5 ms | 1 ms |
+| 100 | 136 ms | 43 ms | 19 ms |
+| 1,000 | 1,236 ms | 364 ms | 113 ms |
+
+Fresh checks were faster at every size in this workload. Disk access and digest
+verification cost more than rechecking the small graph.
+
+```sh
+swift run --package-path Tools vung benchmark
+```
 
 ## Architecture
 
