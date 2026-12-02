@@ -29,8 +29,9 @@ for name, target in targets.items():
         for dependency in targets[current]["dependencies"]:
             assert "byName" in dependency, f"Unexpected dependency kind: {dependency}"
             pending.append(dependency["byName"][0])
-    if name != "VungModalExample":
-        assert "VungModalExample" not in visited, f"Example leaked into {name}"
+    for example in ["VungModalExample", "VungWorkbenchExample"]:
+        if name != example:
+            assert example not in visited, f"{example} leaked into {name}"
 
 checked = 0
 for document in root.rglob("*.md"):
