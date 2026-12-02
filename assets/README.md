@@ -2,7 +2,7 @@
 
 - `logo.svg`: original V/check monogram, editable vector.
 - `hero.svg`: wordmark and project introduction.
-- `architecture.svg`: current shared-model architecture with planned backends marked.
+- `architecture.svg`: shared-model architecture with optional proof backends and separate native tests.
 - `modal-demo.gif`: the verification walkthrough for Logic, UI / Layout, Flow, and Motion.
 - `modal-demo-preview.png`: the static overview frame.
 - `example-logic.png`: the original dismiss path and the injected edge to an invalid state.
@@ -25,4 +25,4 @@ swift run --package-path scripts/ReadmeAssets VungReadmeAssets assets
 
 The renderer uses `VungModalExample`, `VungRuntime`, and the development-only
 `VungExplorer` product. SVGs are hand-authored vectors. The root MIT license
-covers all repository assets.
+covers all repository assets. [Renderer usage](../scripts/ReadmeAssets/Sources/VungReadmeAssets/README.md)

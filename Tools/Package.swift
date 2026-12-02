@@ -10,27 +10,28 @@ let package = Package(
     ],
     dependencies: [.package(name: "Vung", path: "..")],
     targets: [
-        .target(name: "VungVerification"),
+        .target(name: "VungVerification", exclude: ["README.md"]),
         .target(name: "VungExplorer", dependencies: [
             "VungVerification", .product(name: "VungCore", package: "Vung"),
             .product(name: "VungLogic", package: "Vung"),
             .product(name: "VungRuntime", package: "Vung"),
-        ]),
-        .target(name: "VungLean", dependencies: ["VungVerification"]),
-        .target(name: "VungSMT", dependencies: ["VungVerification"]),
+        ], exclude: ["README.md"]),
+        .target(name: "VungLean", dependencies: ["VungVerification"], exclude: ["README.md"]),
+        .target(name: "VungSMT", dependencies: ["VungVerification"], exclude: ["README.md"]),
         .executableTarget(name: "VungCLI", dependencies: [
             "VungExplorer", "VungLean", "VungSMT", "VungVerification",
             .product(name: "VungCore", package: "Vung"),
             .product(name: "VungLogic", package: "Vung"),
             .product(name: "VungWorkbenchExample", package: "Vung"),
             .product(name: "VungModalExample", package: "Vung"),
-        ]),
+        ], exclude: ["README.md"]),
         .testTarget(name: "VungToolsTests", dependencies: [
             "VungExplorer", "VungLean", "VungSMT", "VungVerification",
             .product(name: "VungCore", package: "Vung"),
             .product(name: "VungLogic", package: "Vung"),
             .product(name: "VungRuntime", package: "Vung"),
             .product(name: "VungModalExample", package: "Vung"),
+            .product(name: "VungWorkbenchExample", package: "Vung"),
         ]),
     ]
 )

@@ -21,6 +21,22 @@ The model caps an order at two attempts. A fresh order starts a fresh runtime.
 The view sends explicit response events so all paths can be demonstrated without
 network or credentials.
 
+## Pending payment recovery
+
+Handover requirement C6 asks whether every reachable pending payment has some
+finite sequence of modeled events leading to retry or completion. The separate
+`vung recover checkout` check evaluates this proposed release obligation under
+the same two-attempt domain as the five checkout laws. Adoption as a required
+gate awaits owner review.
+
+A current-token timeout lets the first attempt retry. A matching success can
+complete the second attempt. If all actions from a reachable pending state
+stutter, the checker returns a shortest path from the initial state to that
+trapped payment. It requires at least one reachable pending state and a closed
+graph for `EXHAUSTIVE`. A state budget that prevents closure yields `UNKNOWN`.
+Guarantees of eventual delivery on every schedule or completion by a deadline
+would require additional service and fairness assumptions.
+
 ## Visual and motion scope
 
 The component gallery uses native accessibility semantics and system text sizes.

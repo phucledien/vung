@@ -8,7 +8,7 @@ let package = Package(
     targets: [
         .target(name: "VungModalUI", dependencies: [
             .product(name: "VungModalExample", package: "Vung"),
-        ]),
+        ], exclude: ["README.md"]),
         .testTarget(name: "VungModalNativeTests", dependencies: [
             "VungModalUI",
             .product(name: "VungModalExample", package: "Vung"),
@@ -19,6 +19,6 @@ let package = Package(
             "VungModalUI",
             .product(name: "VungSwiftUI", package: "Vung"),
             .product(name: "VungModalExample", package: "Vung"),
-        ]),
+        ], exclude: ["README.md"]),
     ]
 )

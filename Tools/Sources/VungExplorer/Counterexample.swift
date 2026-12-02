@@ -51,6 +51,12 @@ public struct Counterexample<
         guard try EvidenceIdentity(model: model, law: law, assumptions: assumptions) == identity else {
             throw ArtifactError.identityMismatch
         }
+        return try Self.replay(model: model, law: law, actions: actions, violatingState: violatingState)
+    }
+
+    /// Re-execute each event and evaluate the independent law on its declared scope.
+    public static func replay(model: Model, law: Law, actions: [Action], violatingState: State,
+                              onStep: (State, Action, State) -> Void = { _, _, _ in }) throws -> State {
         let table = try model.validated()
         try law.validate(model: table, projections: model.projections)
         var machine = Machine(model: table)
@@ -65,9 +71,13 @@ public struct Counterexample<
             }
         }
         guard actions.count >= suffixLength else { throw ArtifactError.invalidCounterexample }
-        for action in actions.dropLast(suffixLength) { try machine.send(action) }
-        let source = machine.state
-        for action in actions.suffix(suffixLength) { try machine.send(action) }
+        var source = machine.state
+        for (index, action) in actions.enumerated() {
+            let before = machine.state
+            if index == actions.count - suffixLength { source = before }
+            let after = try machine.send(action)
+            onStep(before, action, after)
+        }
         guard machine.state == violatingState else { throw ArtifactError.invalidCounterexample }
 
         let holds: Bool

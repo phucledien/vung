@@ -16,7 +16,9 @@ targets:
   VungWorkbench:
     type: application
     platform: [iOS, macOS]
-    sources: [Sources]
+    sources:
+      - path: Sources
+        excludes: ["README.md"]
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1,2"

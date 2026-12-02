@@ -9,6 +9,7 @@ import VungVerification
 import VungWorkbenchExample
 
 struct Suite<S, A, F, B> where S: Hashable & Codable & Sendable, A: Hashable & Codable & Sendable,
+                             A: RawRepresentable, A.RawValue == String,
                              F: Hashable & Codable & Sendable, B: Hashable & Codable & Sendable {
     typealias Artifact = ProjectedModel<S, A, F, B>
     typealias Law = FiniteLaw<S, A, F, B>
@@ -38,7 +39,10 @@ struct Suite<S, A, F, B> where S: Hashable & Codable & Sendable, A: Hashable & C
         let cache = EvidenceCache(directory: URL(fileURLWithPath: options.cacheDirectory, isDirectory: true))
         let proofAssumptions = options.backend == "explorer" ? assumptions : certificateAssumptions
 
+        var durations: [String: Double] = [:]
         let reports = try selected.map { law -> Result in
+            let started = ProcessInfo.processInfo.systemUptime
+            defer { durations[law.id] = (ProcessInfo.processInfo.systemUptime - started) * 1_000 }
             let identity = try EvidenceIdentity(model: artifact, law: law, assumptions: proofAssumptions)
             let key = EvidenceCache.Key(identity: identity, semantics: artifact.semantics,
                                         maxDepth: options.maxDepth, maxStates: options.maxStates)
@@ -97,6 +101,10 @@ struct Suite<S, A, F, B> where S: Hashable & Codable & Sendable, A: Hashable & C
             return report
         }
 
+        if let path = options.reportPath {
+            try writeInterchangeReport(to: URL(fileURLWithPath: path), model: artifact,
+                                       reports: reports, durations: durations)
+        }
         if options.all, options.lawID == nil { try printReport(reports) }
         else { try printReport(reports[0]) }
         if reports.contains(where: { $0.exitCode == 1 }) { return 1 }
@@ -114,7 +122,7 @@ struct Suite<S, A, F, B> where S: Hashable & Codable & Sendable, A: Hashable & C
         return 0
     }
 
-    private func validateDomain(_ artifact: Artifact) throws {
+    func validateDomain(_ artifact: Artifact) throws {
         guard artifact.states == baseline.states, artifact.actions == baseline.actions, artifact.initial == baseline.initial,
               Set(artifact.projections.scalars.map(\.field)) == Set(baseline.projections.scalars.map(\.field)),
               Set(artifact.projections.booleans.map(\.field)) == Set(baseline.projections.booleans.map(\.field)) else {
@@ -150,8 +158,9 @@ func run(_ arguments: [String]) throws -> Int32 {
         Usage: vung check modal|checkout [--all | --law ID] [--backend explorer|lean|z3]
                          [--max-depth N] [--max-states N] [--timeout SECONDS]
                          [--model-file PATH] [--replay-dir PATH] [--artifact-dir PATH]
-                         [--changed | --fresh] [--cache-dir PATH]
+                         [--changed | --fresh] [--cache-dir PATH] [--report PATH]
                vung export modal|checkout
+               vung recover checkout [--model-file PATH] [--max-states N]
                vung replay PATH
                vung prove primitives --backend lean|z3 [--law ID]
                vung audit modal|checkout [--backend explorer|lean|z3]
@@ -165,6 +174,8 @@ func run(_ arguments: [String]) throws -> Int32 {
     }
     guard arguments.count >= 2 else { throw UsageError("Unsupported command. Run vung --help.") }
     switch (arguments[0], arguments[1]) {
+    case ("recover", "checkout"):
+        return try recoverCheckout(arguments.dropFirst(2))
     case ("check", "modal"), ("audit", "modal"):
         return try modal().check(CheckOptions(arguments.dropFirst(2), audit: arguments[0] == "audit"))
     case ("check", "checkout"), ("audit", "checkout"):
@@ -177,19 +188,31 @@ func run(_ arguments: [String]) throws -> Int32 {
         let options = trailing.first == "modal" ? trailing.dropFirst() : trailing
         return try modal().check(CheckOptions((["--changed"] + Array(options))[...]))
     case ("prove", "primitives"), ("audit", "primitives"):
-        return try provePrimitives(CheckOptions(arguments.dropFirst(2)))
+        let options = try CheckOptions(arguments.dropFirst(2))
+        guard options.reportPath == nil else { throw UsageError("--report requires a finite model suite.") }
+        return try provePrimitives(options)
     case ("export", "modal") where arguments.count == 2:
         try printCanonical(modal().baseline)
     case ("export", "checkout") where arguments.count == 2:
         try printCanonical(checkout().baseline)
     case ("replay", let path) where arguments.count == 2:
-        let data = try Data(contentsOf: URL(fileURLWithPath: path))
+        let file = URL(fileURLWithPath: path)
+        let data = try Data(contentsOf: file)
         struct Header: Decodable {
             struct Law: Decodable { let id: String }
-            let law: Law
+            let law: Law?
+            let modelId: String?
         }
         let header = try JSONDecoder().decode(Header.self, from: data)
-        return header.law.id.hasPrefix("checkout.") ? try checkout().replay(data) : try modal().replay(data)
+        if let modelID = header.modelId {
+            switch modelID {
+            case "checkout": return try checkout().replayInterchange(data, directory: file.deletingLastPathComponent())
+            case "modal-v0": return try modal().replayInterchange(data, directory: file.deletingLastPathComponent())
+            default: throw ArtifactError.identityMismatch
+            }
+        }
+        guard let law = header.law else { throw ArtifactError.invalidCounterexample }
+        return law.id.hasPrefix("checkout.") ? try checkout().replay(data) : try modal().replay(data)
     default:
         throw UsageError("Unsupported command. Run vung --help.")
     }

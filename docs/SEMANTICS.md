@@ -52,12 +52,19 @@ already visited or is enqueued and subsequently checked. `BOUNDED` means cases w
 deeper states, edges, or fixed continuations remain.
 `UNKNOWN` means the state budget prevented completion; partial observations must
 not be treated as bounded completion. Negative budgets produce `ERROR`.
-This implementation has no timeout or cancellation mechanism yet.
+The finite explorer uses state and depth budgets. Lean and Z3 subprocesses
+have separate wall-clock timeouts.
 
 An observed violation produces `REFUTED` with the shortest discovered trace.
 The replay command verifies its identities and evaluates the violated law after
 executing the trace via `Machine`. Missing transitions stutter and count as checked
 edges. Unreachable declared states need not satisfy an invariant.
+
+`checkRecovery` first closes the reachable graph under a state budget. It then
+follows edges backwards from the destinations. Every reachable source must
+be marked by that search. If a source is trapped, the result includes a path
+from the initial state to it. If no source is reachable, the checker reports
+`UNKNOWN`. This check allows infinite retries alongside paths to recovery.
 
 ## Numbers, geometry, and motion
 
@@ -70,7 +77,10 @@ UnitProgress rejects NaN, infinity and values outside [0,1]. LinearMotion sample
 `(1-p)*from + p*to`, rejecting nonfinite inputs or output. It does not clamp
 rounding errors and does not guarantee real-valued bounds for every floating-point
 input. Exact rational semantics, overflow policy, signed zero, rounding and
-real-to-float refinement must be specified before numeric backend claims.
+real-to-float refinement must be specified before extending the symbolic proof
+to this floating-point implementation. A separate exact primitive accepts
+integral endpoints and progress in thousandths. Its result retains an Int64
+numerator. [Exact interpolation](../Sources/VungMotion/README.md)
 
 The modal only samples progress 0, 0.5 and 1. Tick means one discrete advancement,
 not elapsed seconds. Reversal preserves the current sample, but there is no

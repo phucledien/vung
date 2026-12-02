@@ -2,6 +2,7 @@ import Foundation
 import VungVerification
 
 public struct EvidenceCache {
+    public static let explorerVersion = "finite-reachability-v2"
     public struct Key: Codable, Equatable {
         public let schemaVersion: Int
         public let identity: EvidenceIdentity
@@ -14,7 +15,7 @@ public struct EvidenceCache {
             schemaVersion = 1
             self.identity = identity
             self.semantics = semantics
-            backendVersion = "finite-reachability-v2"
+            backendVersion = EvidenceCache.explorerVersion
             self.maxDepth = maxDepth
             self.maxStates = maxStates
         }

@@ -1,14 +1,21 @@
 #!/usr/bin/env python3
 """Check actual package dependencies and repository-local Markdown links."""
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
-manifest = json.loads(subprocess.check_output(
-    ["swift", "package", "--package-path", str(root), "dump-package"], text=True
-))
+
+
+def load_manifest(directory):
+    return json.loads(subprocess.check_output(
+        ["swift", "package", "--package-path", str(directory), "dump-package"], text=True
+    ))
+
+
+manifest = load_manifest(root)
 assert manifest["dependencies"] == [], "Production package gained an external dependency"
 targets = {target["name"]: target for target in manifest["targets"]}
 products = {product["name"]: product["targets"] for product in manifest["products"]}
@@ -34,13 +41,39 @@ for name, target in targets.items():
             assert example not in visited, f"{example} leaked into {name}"
 
 checked = 0
-for document in root.rglob("*.md"):
-    if any(part.startswith(".") for part in document.relative_to(root).parts):
-        continue
+guides = set()
+documents = []
+for directory, subdirs, files in os.walk(root):
+    subdirs[:] = [name for name in subdirs if not name.startswith(".") and name != "DerivedData"]
+    folder = Path(directory)
+    documents.extend(folder / name for name in files if name.endswith(".md"))
+    if "Package.swift" in files:
+        package = manifest if folder == root else load_manifest(folder)
+        for target in package["targets"]:
+            if target["type"] in {"regular", "executable"}:
+                source = folder / (target.get("path") or f"Sources/{target['name']}")
+                guides.add(source / "README.md")
+
+links = {}
+for document in documents:
+    links[document] = set()
     for target in re.findall(r"\[[^\]]*\]\(([^)]+)\)", document.read_text()):
         if "://" in target or target.startswith("#"):
             continue
         destination = target.split("#", 1)[0]
-        assert (document.parent / destination).exists(), f"Broken link: {document}: {target}"
+        path = (document.parent / destination).resolve()
+        assert path.exists(), f"Broken link: {document}: {target}"
+        links[document].add(path)
         checked += 1
-print(f"Production dependency boundaries valid; {checked} local documentation links resolved.")
+
+reachable = set()
+pending = [root / "README.md"]
+while pending:
+    document = pending.pop()
+    if document not in reachable:
+        reachable.add(document)
+        pending.extend(links.get(document, ()))
+for guide in sorted(guides):
+    assert guide.is_file(), f"Missing package source guide: {guide}"
+    assert guide in reachable, f"No link path from README.md to {guide}"
+print(f"Production boundaries valid. {len(guides)} package guides reachable, {checked} local links resolved.")

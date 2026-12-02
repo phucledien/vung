@@ -14,5 +14,5 @@ let package = Package(
         .product(name: "VungModalExample", package: "Vung"),
         .product(name: "VungRuntime", package: "Vung"),
         .product(name: "VungExplorer", package: "VungTools"),
-    ])]
+    ], exclude: ["README.md"])]
 )

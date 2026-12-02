@@ -1,6 +1,5 @@
 import VungConcurrency
 import VungCore
-import VungLogic
 
 public enum CheckoutRoute: String, CaseIterable, Codable, Hashable, Sendable {
     case catalog, cart, delivery, review, submitting, retry, complete
@@ -34,6 +33,12 @@ public enum CheckoutAction: String, CaseIterable, Codable, Hashable, Sendable {
         case (2, false): .failureSecond
         default: nil
         }
+    }
+
+    /// A timeout and an unsuccessful reply have the same local retry transition.
+    /// Supply the generation captured when the timer was scheduled.
+    public static func timeout(for id: RequestSlot.ID) -> Self? {
+        response(for: id, succeeded: false)
     }
 
     fileprivate var reply: (id: RequestSlot.ID, succeeded: Bool)? {
@@ -104,39 +109,4 @@ public enum Checkout {
         }
         return next
     }
-
-    public static func laws(for model: FiniteModel<CheckoutState, CheckoutAction>) -> [CheckoutLaw] {
-        let quantityInRange = model.states.filter { (0...maxQuantity).contains($0.quantity) }
-        let requestConsistent = model.states.filter { ($0.route == .submitting) == ($0.request.active != nil) }
-        let receiptConsistent = model.states.filter { $0.receipts == ($0.route == .complete ? 1 : 0) }
-        let cartRequired = model.states.filter {
-            $0.route == .catalog || $0.route == .cart || $0.quantity > 0
-        }
-        let stateLaws = [
-            ("checkout.quantity", "Quantity stays within the cart limit.", quantityInRange),
-            ("checkout.active-request", "Only submission has a live request.", requestConsistent),
-            ("checkout.single-receipt", "Completion records exactly one receipt.", receiptConsistent),
-            ("checkout.nonempty-order", "Delivery and payment require a nonempty cart.", cartRequired),
-        ].map { id, requirement, allowed in
-            CheckoutLaw(id: id, requirement: requirement, scope: .state, predicate: .any(allowed.map {
-                .read(.stateIs(.source, $0))
-            }))
-        }
-        let staleReplies = model.states.compactMap { state -> CheckoutLaw.Predicate? in
-            let stale = model.actions.filter { action in
-                guard let reply = action.reply else { return false }
-                return reply.id != state.request.active
-            }
-            guard !stale.isEmpty else { return nil }
-            return .any([
-                .not(.all([.read(.stateIs(.source, state)), .any(stale.map { .read(.actionIs($0)) })])),
-                .read(.stateIs(.target, state)),
-            ])
-        }
-        return stateLaws + [CheckoutLaw(id: "checkout.stale-reply",
-                                       requirement: "A stale reply leaves the order unchanged.",
-                                       scope: .edge, predicate: .all(staleReplies))]
-    }
 }
-
-public typealias CheckoutLaw = FiniteLaw<CheckoutState, CheckoutAction, String, String>

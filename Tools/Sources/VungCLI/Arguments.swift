@@ -11,6 +11,7 @@ struct CheckOptions {
     let maxStates: Int
     let modelFile: String?
     let replayDirectory: String?
+    let reportPath: String?
     let artifactDirectory: String
     let timeout: Int
     let changed: Bool
@@ -32,15 +33,19 @@ struct CheckOptions {
                 continue
             }
             guard ["--law", "--backend", "--max-depth", "--max-states", "--model-file", "--replay-dir",
-                   "--artifact-dir", "--timeout", "--cache-dir"].contains(option),
+                   "--artifact-dir", "--timeout", "--cache-dir", "--report"].contains(option),
                   options[option] == nil, let value = arguments.popFirst(),
                   !value.isEmpty, !value.hasPrefix("--") else {
                 throw UsageError("Invalid or duplicate option: \(option). Run vung --help.")
             }
             options[option] = value
         }
-        all = flags.contains("--all") || audit
+        reportPath = options["--report"]
+        all = flags.contains("--all") || audit || reportPath != nil
         lawID = options["--law"]
+        guard reportPath == nil || lawID == nil else {
+            throw UsageError("--report evaluates the entire suite. Remove --law to write a suite report.")
+        }
         guard !flags.contains("--all") || lawID == nil else {
             throw UsageError("Choose either --all or --law.")
         }

@@ -18,5 +18,6 @@ swift run --package-path Tools vung prove primitives --backend z3
 ```
 
 Run these commands from the repository root. The app uses simulated payments and
-keeps its data in memory. See the [example specification](SPEC.md) and the
-[validation record](../../docs/VALIDATION.md).
+keeps its data in memory. [Model usage and retry example](Model/README.md) ·
+[View source guide](App/Sources/README.md) · [Example specification](SPEC.md) ·
+[Validation record](../../docs/VALIDATION.md)

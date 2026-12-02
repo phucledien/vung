@@ -12,8 +12,9 @@
 4. **Edit the executable model.** Runtime and verification consume one model.
    Extend IR capability explicitly; unsupported features remain unsupported.
 5. **Run focused evidence.** Runtime/projection tests, explorer, native adapter
-   tests, and supported backends as applicable. Use the actual supported commands
-   in README.md; changed-only verification does not exist yet.
+   tests, and supported backends as applicable. Use `check modal --all --changed`
+   to reuse matching finite explorer results and `audit modal` for a fresh
+   comparison. [CLI guide](../Tools/Sources/VungCLI/README.md)
 6. **Inspect results.** Replay counterexamples. Investigate UNKNOWN/TIMEOUT/ERROR
    instead of hiding them. Record bounds, assumptions and tool versions. Do not
    rename TESTED or BOUNDED to PROVED.
@@ -33,16 +34,16 @@ python3 scripts/check_structure.py
 swift build --package-path Examples/Modal/App
 ```
 
-For an initial issue, extend the typed IR to represent one modal projection and
-one independent edge law, then add a deliberately incorrect projection to prove
-the checker catches it. Avoid beginning with a general Swift-to-Lean translator.
+For a modal change, check all six laws with `vung check modal --all`, then
+run the relevant mutation and replay. Each open handover ticket links to the
+current implementation. [Handover comparison](HANDOVER.md)
 
 ## Evidence handoff
 
-A useful review states: requirement changed/preserved; model and law identities;
-commands and platform; status per obligation; bounds/assumptions; counterexample
-or artifact locations; native coverage; and remaining work. The current CLI JSON
-is useful diagnostic output, but lacks hashes and is not a reusable attestation.
+Record the requirement, commands, platform, per-law status, bounds, assumptions
+and remaining work. Include model and law hashes from the CLI, the offending
+trace or proof input, and any separate native observations. Local cache entries
+carry integrity hashes and rely on a trusted local producer.
 
 Database pushes/migrations always require user confirmation, even when triggered
 indirectly through scripts. They are unrelated to this starter workflow.

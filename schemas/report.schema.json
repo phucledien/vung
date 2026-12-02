@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "illustrative": {
+      "type": "boolean"
+    },
+    "modelDigest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "modelId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "policyMet": {
+      "type": "boolean"
+    },
+    "results": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "durationMs": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "engine": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "evidence": {
+            "enum": [
+              "exhaustive",
+              "smt-unsat",
+              "lean-kernel",
+              "analytic",
+              "sample",
+              "counterexample",
+              "none"
+            ]
+          },
+          "lawDigest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "lawId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "message": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "proofDigest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "scope": {
+            "additionalProperties": false,
+            "properties": {
+              "assumptions": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "bounds": {
+                "type": "object"
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "fairness": {
+                "items": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "kind": {
+                "enum": [
+                  "finite",
+                  "symbolic",
+                  "continuous",
+                  "sampled",
+                  "bounded"
+                ]
+              },
+              "reachableStates": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "transitions": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "assumptions",
+              "complete"
+            ],
+            "type": "object"
+          },
+          "status": {
+            "enum": [
+              "PROVEN",
+              "BOUNDED",
+              "TESTED",
+              "FAILED",
+              "UNKNOWN",
+              "TIMEOUT",
+              "UNSUPPORTED"
+            ]
+          },
+          "trace": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "lawId",
+          "status",
+          "evidence",
+          "engine",
+          "scope",
+          "lawDigest",
+          "durationMs"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "0.1"
+    },
+    "semanticsVersion": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "toolchain": {
+      "additionalProperties": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "illustrative",
+    "modelId",
+    "modelDigest",
+    "semanticsVersion",
+    "toolchain",
+    "results",
+    "policyMet"
+  ],
+  "type": "object"
+}

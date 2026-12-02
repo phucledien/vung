@@ -39,24 +39,25 @@ runs separately from CLI model checks.
 | --- | --- | --- |
 | VungCore | Swift standard library | Typed table, projections, validation |
 | VungLogic | Core | State, edge and fixed-action path laws |
-| VungLayout | None | Finite Double rectangles and containment |
+| VungLayout | None | Finite Double rectangles and checked Int64 rectangles |
 | VungFlow | Core | Zero-or-one destination value (Core reserved for future IR) |
-| VungMotion | None | Validated progress and sampled linear interpolation |
+| VungMotion | None | Validated progress, timestamped retargeting and exact linear samples |
 | VungRuntime | Core | Sequential execution and state ownership |
 | VungConcurrency | Swift standard library | Single active request and generation checks |
 | VungDesign | System math library | Design tokens and sRGB contrast |
 | VungSwiftUI | Core, Runtime, Design | Main-actor observable store and controls |
 | Vung | Core, Layout, Motion | Checked motion and containment composition |
 | VungModalExample | Core, Logic, Layout, Flow, Motion | Example composition, not required by consumers |
+| VungWorkbenchExample | Core, Logic, Concurrency | Checkout transition table, callback generations and independent laws |
 | Tools/VungVerification | None | Evidence vocabulary |
 | Tools/VungExplorer | Verification, Core, Logic, Runtime | Finite exploration, canonical export, and runtime replay |
 | Tools/VungLean / VungSMT | Verification | Bounded subprocesses for finite certificates and primitive proof artifacts |
-| Tools/VungCLI | Explorer, backends, Verification, example | Per-law JSON reports and replay commands |
+| Tools/VungCLI | Explorer, backends, Verification, examples | Per-law JSON, interchange reports, recovery checks and replay |
 
 Package dependencies are one-way: Tools and example App depend on the root;
 the root never depends on either. No solver, process launcher, network client,
-or proof search belongs in production products. Selectable products are not yet
-separately released packages. An umbrella and concurrency module are deferred.
+or proof search belongs in production products. The root package publishes
+individually selectable products and the `Vung` umbrella under one revision.
 
 ## Intended execution path
 

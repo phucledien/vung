@@ -58,7 +58,9 @@ jobs:
       - name: Install proof tools
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends curl python3 z3 zstd
+          apt-get install -y --no-install-recommends curl python3-venv z3 zstd
+          python3 -m venv "$RUNNER_TEMP/schema-validator"
+          "$RUNNER_TEMP/schema-validator/bin/pip" install jsonschema==4.25.1
           vung_lean_dir="$RUNNER_TEMP/vung-lean"
           mkdir -p "$vung_lean_dir"
           curl -fLsS https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst -o "$vung_lean_dir/lean.tar.zst"
@@ -68,4 +70,4 @@ jobs:
       - name: Proofs and negative fixtures
         run: |
           swift test --package-path Tools
-          python3 scripts/check_cli.py --with-proofs
+          "$RUNNER_TEMP/schema-validator/bin/python" scripts/check_cli.py --with-proofs --validate-schemas

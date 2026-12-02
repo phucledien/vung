@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "illustrative": {
+      "type": "boolean"
+    },
+    "initial": {
+      "type": "object"
+    },
+    "lawDigest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "lawId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "minimality": {
+      "enum": [
+        "shortest-accepted-events",
+        "not-established"
+      ]
+    },
+    "modelDigest": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "modelId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "0.1"
+    },
+    "steps": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "type": "object"
+          },
+          "before": {
+            "type": "object"
+          },
+          "effects": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "event": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "index": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "blocked",
+              "invalid",
+              "trap"
+            ]
+          },
+          "payload": {
+            "type": "object"
+          },
+          "tickMs": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "event",
+          "payload",
+          "before",
+          "after",
+          "outcome"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "illustrative",
+    "modelId",
+    "modelDigest",
+    "lawId",
+    "lawDigest",
+    "initial",
+    "steps",
+    "minimality"
+  ],
+  "type": "object"
+}

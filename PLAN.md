@@ -3,6 +3,10 @@
 Implemented milestones have runnable code and inspectable evidence. A partial
 milestone retains the acceptance criteria for its remaining work.
 
+Use the [handover comparison](docs/HANDOVER.md) to look up the original
+V-001–018 tickets, worked examples and outstanding acceptance criteria. The
+stages below group work by the fragments supported in this repository.
+
 ## Stage 0: Repository and finite modal starter (starter implemented)
 
 Deliver package boundaries, policies, typed finite tables, a runtime, finite-state
