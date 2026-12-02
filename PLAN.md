@@ -99,7 +99,7 @@ native tests, assumptions and unverified behavior.
 
 ## Decisions intentionally left open
 
-Project license; stable public DSL shape; canonical encoding; exact numeric sorts;
+Stable public DSL shape; canonical encoding; exact numeric sorts;
 effect/scheduling model; Lean/Z3 versions; remote cache trust and signing; release
-support matrix. None blocks the finite starter. Do not choose a legal license or
-claim a platform guarantee implicitly while implementing a convenience feature.
+support matrix. None blocks the finite starter. Do not claim a platform guarantee
+implicitly while implementing a convenience feature.

@@ -34,5 +34,5 @@ alone does not imply remote CI success.
 
 Lean/Z3 are unsupported stubs. No theorem, numeric proof, continuous-time proof,
 incremental cache, general DSL or runtime correctness proof is included. The
-finite modal invariant is the only obligation checked by the CLI. No license is
-selected. These are explicit roadmap decisions, not silently passing checks.
+finite modal invariant is the only obligation checked by the CLI. The remaining
+capabilities are tracked in the implementation plan.

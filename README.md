@@ -96,5 +96,5 @@ docs/                     Contracts, trust, policies, and implementation guidanc
 .github/workflows/        Package tests, CLI checks and example compilation
 ```
 
-Contributions start with [AGENTS.md](AGENTS.md). No license has been selected yet;
-public visibility alone is not an open-source license grant.
+Contributions start with [AGENTS.md](AGENTS.md). Vung is released under the
+[MIT License](LICENSE).
