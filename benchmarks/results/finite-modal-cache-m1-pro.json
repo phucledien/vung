@@ -1,0 +1,595 @@
+{
+  "suite": "finite-modal-cache",
+  "utc": "2026-12-02T17:41:01.438449+00:00",
+  "environment": {
+    "revision": "5e1e2575f6d19f1e0e5fa5eaa1d520a87509a893",
+    "dirty": false,
+    "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)\nTarget: arm64-apple-macosx27.0.0",
+    "platform": "Darwin",
+    "osVersion": "27.0.1",
+    "kernel": "27.0.0",
+    "architecture": "arm64",
+    "logicalCPUs": 8,
+    "buildCommand": "swift build -c release --package-path Tools",
+    "buildWallMs": 10151.846292428672,
+    "cpu": "Apple M1 Pro",
+    "physicalMemoryBytes": 17179869184
+  },
+  "baseLaw": {
+    "assumptionHash": "18d752c51a120777cdba634bc246c388bce98927b63ac4383be6d48ae35d144c",
+    "lawHash": "77d920fcd5d4fa1f8e408398a7ef897c57bb6054dec026f7932baa9069959a22",
+    "modelHash": "301008f66dd3fa2f8b40c4a6121184605fb5f3a7800f838b5632f8612eaedf7d"
+  },
+  "warmups": 2,
+  "sampleCount": 20,
+  "percentileMethod": "nearest-rank",
+  "summary": [
+    {
+      "obligations": 10,
+      "coldMilliseconds": {
+        "p50": 4.604916553944349,
+        "p95": 5.359833128750324
+      },
+      "warmMilliseconds": {
+        "p50": 0.9916247799992561,
+        "p95": 1.0632500052452087
+      },
+      "freshMilliseconds": {
+        "p50": 0.826583243906498,
+        "p95": 0.873833429068327
+      }
+    },
+    {
+      "obligations": 100,
+      "coldMilliseconds": {
+        "p50": 36.818583495914936,
+        "p95": 38.82645862177014
+      },
+      "warmMilliseconds": {
+        "p50": 8.225083351135254,
+        "p95": 9.021458216011524
+      },
+      "freshMilliseconds": {
+        "p50": 7.53412488847971,
+        "p95": 7.803416810929775
+      }
+    },
+    {
+      "obligations": 1000,
+      "coldMilliseconds": {
+        "p50": 369.6040417999029,
+        "p95": 403.1831668689847
+      },
+      "warmMilliseconds": {
+        "p50": 81.50220848619938,
+        "p95": 86.91525040194392
+      },
+      "freshMilliseconds": {
+        "p50": 75.58891689404845,
+        "p95": 81.04620827361941
+      }
+    }
+  ],
+  "samples": [
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.475083202123642,
+          "freshMilliseconds": 0.8020414970815182,
+          "obligations": 10,
+          "warmMilliseconds": 1.0085836984217167
+        },
+        {
+          "coldMilliseconds": 36.818583495914936,
+          "freshMilliseconds": 7.496166508644819,
+          "obligations": 100,
+          "warmMilliseconds": 8.225083351135254
+        },
+        {
+          "coldMilliseconds": 385.2329165674746,
+          "freshMilliseconds": 76.09641691669822,
+          "obligations": 1000,
+          "warmMilliseconds": 80.94958309084177
+        }
+      ],
+      "wallMs": 919.4975411519408,
+      "userCpuMs": 535.841,
+      "systemCpuMs": 334.73900000000003,
+      "peakResidentBytes": 16285696
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.418833181262016,
+          "freshMilliseconds": 0.8030836470425129,
+          "obligations": 10,
+          "warmMilliseconds": 0.9039998985826969
+        },
+        {
+          "coldMilliseconds": 37.37983340397477,
+          "freshMilliseconds": 7.439541630446911,
+          "obligations": 100,
+          "warmMilliseconds": 7.995833642780781
+        },
+        {
+          "coldMilliseconds": 372.9960829950869,
+          "freshMilliseconds": 75.42966678738594,
+          "obligations": 1000,
+          "warmMilliseconds": 80.14766639098525
+        }
+      ],
+      "wallMs": 910.9781249426305,
+      "userCpuMs": 535.905,
+      "systemCpuMs": 338.62899999999996,
+      "peakResidentBytes": 16334848
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.604916553944349,
+          "freshMilliseconds": 0.8033746853470802,
+          "obligations": 10,
+          "warmMilliseconds": 0.9486251510679722
+        },
+        {
+          "coldMilliseconds": 36.617249716073275,
+          "freshMilliseconds": 7.434583269059658,
+          "obligations": 100,
+          "warmMilliseconds": 8.052750024944544
+        },
+        {
+          "coldMilliseconds": 362.2220419347286,
+          "freshMilliseconds": 76.28979161381721,
+          "obligations": 1000,
+          "warmMilliseconds": 83.18449975922704
+        }
+      ],
+      "wallMs": 898.8817082718015,
+      "userCpuMs": 535.5179999999999,
+      "systemCpuMs": 332.395,
+      "peakResidentBytes": 16318464
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.227250348776579,
+          "freshMilliseconds": 0.8082082495093346,
+          "obligations": 10,
+          "warmMilliseconds": 0.9234999306499958
+        },
+        {
+          "coldMilliseconds": 35.79087508842349,
+          "freshMilliseconds": 7.708333432674408,
+          "obligations": 100,
+          "warmMilliseconds": 9.021458216011524
+        },
+        {
+          "coldMilliseconds": 403.1831668689847,
+          "freshMilliseconds": 76.30062522366643,
+          "obligations": 1000,
+          "warmMilliseconds": 81.50220848619938
+        }
+      ],
+      "wallMs": 1064.791124779731,
+      "userCpuMs": 559.452,
+      "systemCpuMs": 354.263,
+      "peakResidentBytes": 16334848
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 5.359833128750324,
+          "freshMilliseconds": 0.7910416461527348,
+          "obligations": 10,
+          "warmMilliseconds": 1.0632500052452087
+        },
+        {
+          "coldMilliseconds": 37.081874907016754,
+          "freshMilliseconds": 7.6233334839344025,
+          "obligations": 100,
+          "warmMilliseconds": 8.276166394352913
+        },
+        {
+          "coldMilliseconds": 365.5842081643641,
+          "freshMilliseconds": 75.58891689404845,
+          "obligations": 1000,
+          "warmMilliseconds": 81.44533354789019
+        }
+      ],
+      "wallMs": 906.900207977742,
+      "userCpuMs": 539.018,
+      "systemCpuMs": 339.814,
+      "peakResidentBytes": 16367616
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.736041650176048,
+          "freshMilliseconds": 0.873833429068327,
+          "obligations": 10,
+          "warmMilliseconds": 0.9990832768380642
+        },
+        {
+          "coldMilliseconds": 36.90429171547294,
+          "freshMilliseconds": 7.53412488847971,
+          "obligations": 100,
+          "warmMilliseconds": 8.46145860850811
+        },
+        {
+          "coldMilliseconds": 360.9677916392684,
+          "freshMilliseconds": 75.3886247985065,
+          "obligations": 1000,
+          "warmMilliseconds": 81.92458329722285
+        }
+      ],
+      "wallMs": 899.3558338843286,
+      "userCpuMs": 535.213,
+      "systemCpuMs": 332.26099999999997,
+      "peakResidentBytes": 16252928
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.431416280567646,
+          "freshMilliseconds": 0.8322084322571754,
+          "obligations": 10,
+          "warmMilliseconds": 0.9919581934809685
+        },
+        {
+          "coldMilliseconds": 38.094500079751015,
+          "freshMilliseconds": 7.716000080108643,
+          "obligations": 100,
+          "warmMilliseconds": 8.285874966531992
+        },
+        {
+          "coldMilliseconds": 366.9316666200757,
+          "freshMilliseconds": 76.60616654902697,
+          "obligations": 1000,
+          "warmMilliseconds": 85.36916691809893
+        }
+      ],
+      "wallMs": 913.1879168562591,
+      "userCpuMs": 542.8159999999999,
+      "systemCpuMs": 339.794,
+      "peakResidentBytes": 16269312
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.796416498720646,
+          "freshMilliseconds": 0.8581667207181454,
+          "obligations": 10,
+          "warmMilliseconds": 0.9916247799992561
+        },
+        {
+          "coldMilliseconds": 36.85812512412667,
+          "freshMilliseconds": 7.5793336145579815,
+          "obligations": 100,
+          "warmMilliseconds": 8.623374626040459
+        },
+        {
+          "coldMilliseconds": 402.73824986070395,
+          "freshMilliseconds": 81.67845848947763,
+          "obligations": 1000,
+          "warmMilliseconds": 84.3477500602603
+        }
+      ],
+      "wallMs": 986.2487078644335,
+      "userCpuMs": 563.7959999999999,
+      "systemCpuMs": 356.21,
+      "peakResidentBytes": 16302080
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.37512481585145,
+          "freshMilliseconds": 0.8029998280107975,
+          "obligations": 10,
+          "warmMilliseconds": 1.085958443582058
+        },
+        {
+          "coldMilliseconds": 38.82645862177014,
+          "freshMilliseconds": 7.682208437472582,
+          "obligations": 100,
+          "warmMilliseconds": 8.67333309724927
+        },
+        {
+          "coldMilliseconds": 384.8009998910129,
+          "freshMilliseconds": 77.66579184681177,
+          "obligations": 1000,
+          "warmMilliseconds": 83.99283373728395
+        }
+      ],
+      "wallMs": 945.0869592837989,
+      "userCpuMs": 556.356,
+      "systemCpuMs": 354.15,
+      "peakResidentBytes": 16252928
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 6.0765002854168415,
+          "freshMilliseconds": 0.8477917872369289,
+          "obligations": 10,
+          "warmMilliseconds": 1.0251249186694622
+        },
+        {
+          "coldMilliseconds": 46.7226249165833,
+          "freshMilliseconds": 7.82929128035903,
+          "obligations": 100,
+          "warmMilliseconds": 10.329583659768105
+        },
+        {
+          "coldMilliseconds": 392.92991627007723,
+          "freshMilliseconds": 77.02870853245258,
+          "obligations": 1000,
+          "warmMilliseconds": 86.91525040194392
+        }
+      ],
+      "wallMs": 977.0444580353796,
+      "userCpuMs": 562.472,
+      "systemCpuMs": 369.127,
+      "peakResidentBytes": 16285696
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 5.208416376262903,
+          "freshMilliseconds": 0.8976664394140244,
+          "obligations": 10,
+          "warmMilliseconds": 1.049583312124014
+        },
+        {
+          "coldMilliseconds": 36.74620809033513,
+          "freshMilliseconds": 7.803416810929775,
+          "obligations": 100,
+          "warmMilliseconds": 7.92695814743638
+        },
+        {
+          "coldMilliseconds": 415.310749784112,
+          "freshMilliseconds": 81.04620827361941,
+          "obligations": 1000,
+          "warmMilliseconds": 84.31441662833095
+        }
+      ],
+      "wallMs": 968.4184575453401,
+      "userCpuMs": 562.7059999999999,
+      "systemCpuMs": 361.964,
+      "peakResidentBytes": 16285696
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.8100003041327,
+          "freshMilliseconds": 0.826583243906498,
+          "obligations": 10,
+          "warmMilliseconds": 0.9935833513736725
+        },
+        {
+          "coldMilliseconds": 38.267374970018864,
+          "freshMilliseconds": 7.546916604042053,
+          "obligations": 100,
+          "warmMilliseconds": 8.165666833519936
+        },
+        {
+          "coldMilliseconds": 382.06791691482067,
+          "freshMilliseconds": 75.49795834347606,
+          "obligations": 1000,
+          "warmMilliseconds": 89.89662490785122
+        }
+      ],
+      "wallMs": 941.2941671907902,
+      "userCpuMs": 552.226,
+      "systemCpuMs": 347.92599999999993,
+      "peakResidentBytes": 16269312
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.808541387319565,
+          "freshMilliseconds": 0.8508334867656231,
+          "obligations": 10,
+          "warmMilliseconds": 0.9896252304315567
+        },
+        {
+          "coldMilliseconds": 37.13575005531311,
+          "freshMilliseconds": 7.787374779582024,
+          "obligations": 100,
+          "warmMilliseconds": 8.670583367347717
+        },
+        {
+          "coldMilliseconds": 388.0252502858639,
+          "freshMilliseconds": 75.03862492740154,
+          "obligations": 1000,
+          "warmMilliseconds": 79.38066637143493
+        }
+      ],
+      "wallMs": 933.028417173773,
+      "userCpuMs": 553.052,
+      "systemCpuMs": 340.058,
+      "peakResidentBytes": 16334848
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.252833314239979,
+          "freshMilliseconds": 0.8362084627151489,
+          "obligations": 10,
+          "warmMilliseconds": 0.9700418449938297
+        },
+        {
+          "coldMilliseconds": 37.5429168343544,
+          "freshMilliseconds": 7.484249770641327,
+          "obligations": 100,
+          "warmMilliseconds": 8.295083418488503
+        },
+        {
+          "coldMilliseconds": 374.28299989551306,
+          "freshMilliseconds": 74.49791673570871,
+          "obligations": 1000,
+          "warmMilliseconds": 81.3199165277183
+        }
+      ],
+      "wallMs": 923.8937087357044,
+      "userCpuMs": 536.945,
+      "systemCpuMs": 346.44599999999997,
+      "peakResidentBytes": 16302080
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.418708384037018,
+          "freshMilliseconds": 0.7869168184697628,
+          "obligations": 10,
+          "warmMilliseconds": 0.9395000524818897
+        },
+        {
+          "coldMilliseconds": 36.66270850226283,
+          "freshMilliseconds": 7.502666674554348,
+          "obligations": 100,
+          "warmMilliseconds": 8.166457992047071
+        },
+        {
+          "coldMilliseconds": 369.6040417999029,
+          "freshMilliseconds": 74.88450035452843,
+          "obligations": 1000,
+          "warmMilliseconds": 80.97741659730673
+        }
+      ],
+      "wallMs": 908.3725828677416,
+      "userCpuMs": 538.7539999999999,
+      "systemCpuMs": 337.089,
+      "peakResidentBytes": 16302080
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.695250187069178,
+          "freshMilliseconds": 0.8270000107586384,
+          "obligations": 10,
+          "warmMilliseconds": 0.9630834683775902
+        },
+        {
+          "coldMilliseconds": 36.05908341705799,
+          "freshMilliseconds": 7.494416553527117,
+          "obligations": 100,
+          "warmMilliseconds": 7.826666813343763
+        },
+        {
+          "coldMilliseconds": 346.8572087585926,
+          "freshMilliseconds": 76.02600008249283,
+          "obligations": 1000,
+          "warmMilliseconds": 82.79429143294692
+        }
+      ],
+      "wallMs": 885.367542039603,
+      "userCpuMs": 539.219,
+      "systemCpuMs": 319.24399999999997,
+      "peakResidentBytes": 16318464
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 5.269333254545927,
+          "freshMilliseconds": 0.8325418457388878,
+          "obligations": 10,
+          "warmMilliseconds": 0.9995833970606327
+        },
+        {
+          "coldMilliseconds": 35.60783341526985,
+          "freshMilliseconds": 7.531833369284868,
+          "obligations": 100,
+          "warmMilliseconds": 7.802874781191349
+        },
+        {
+          "coldMilliseconds": 351.72170819714665,
+          "freshMilliseconds": 75.57058334350586,
+          "obligations": 1000,
+          "warmMilliseconds": 79.76466650143266
+        }
+      ],
+      "wallMs": 882.8267501667142,
+      "userCpuMs": 537.6919999999999,
+      "systemCpuMs": 317.698,
+      "peakResidentBytes": 16302080
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.4842916540801525,
+          "freshMilliseconds": 0.7722917944192886,
+          "obligations": 10,
+          "warmMilliseconds": 0.9090835228562355
+        },
+        {
+          "coldMilliseconds": 35.04470828920603,
+          "freshMilliseconds": 7.4577913619577885,
+          "obligations": 100,
+          "warmMilliseconds": 7.841250393539667
+        },
+        {
+          "coldMilliseconds": 346.5710002928972,
+          "freshMilliseconds": 74.82304191216826,
+          "obligations": 1000,
+          "warmMilliseconds": 78.88274965807796
+        }
+      ],
+      "wallMs": 890.0834592059255,
+      "userCpuMs": 534.571,
+      "systemCpuMs": 316.121,
+      "peakResidentBytes": 16302080
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.127250052988529,
+          "freshMilliseconds": 0.7966249249875546,
+          "obligations": 10,
+          "warmMilliseconds": 0.9872918017208576
+        },
+        {
+          "coldMilliseconds": 36.16666654124856,
+          "freshMilliseconds": 7.425874937325716,
+          "obligations": 100,
+          "warmMilliseconds": 7.831166498363018
+        },
+        {
+          "coldMilliseconds": 356.608166359365,
+          "freshMilliseconds": 76.88966672867537,
+          "obligations": 1000,
+          "warmMilliseconds": 83.49620830267668
+        }
+      ],
+      "wallMs": 903.3877081237733,
+      "userCpuMs": 542.096,
+      "systemCpuMs": 327.97499999999997,
+      "peakResidentBytes": 16252928
+    },
+    {
+      "cases": [
+        {
+          "coldMilliseconds": 4.7384584322571754,
+          "freshMilliseconds": 0.8378750644624233,
+          "obligations": 10,
+          "warmMilliseconds": 1.0367082431912422
+        },
+        {
+          "coldMilliseconds": 36.658416502177715,
+          "freshMilliseconds": 7.7686249278485775,
+          "obligations": 100,
+          "warmMilliseconds": 8.382958360016346
+        },
+        {
+          "coldMilliseconds": 352.5194167159498,
+          "freshMilliseconds": 75.24691661819816,
+          "obligations": 1000,
+          "warmMilliseconds": 76.9169582054019
+        }
+      ],
+      "wallMs": 887.6591250300407,
+      "userCpuMs": 541.184,
+      "systemCpuMs": 316.936,
+      "peakResidentBytes": 16285696
+    }
+  ]
+}
