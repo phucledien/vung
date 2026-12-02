@@ -2,217 +2,198 @@ import Foundation
 import VungCore
 import VungExplorer
 import VungLean
+import VungLogic
+import VungModalExample
 import VungSMT
 import VungVerification
-import VungModalExample
+import VungWorkbenchExample
 
-typealias ModalIR = ProjectedModel<ModalState, ModalAction, ModalScalarField, ModalBooleanField>
-typealias ModalReplay = Counterexample<ModalState, ModalAction, ModalScalarField, ModalBooleanField>
+struct Suite<S, A, F, B> where S: Hashable & Codable & Sendable, A: Hashable & Codable & Sendable,
+                             F: Hashable & Codable & Sendable, B: Hashable & Codable & Sendable {
+    typealias Artifact = ProjectedModel<S, A, F, B>
+    typealias Law = FiniteLaw<S, A, F, B>
+    typealias Witness = Counterexample<S, A, F, B>
+    typealias Result = Report<S, A>
 
-let assumptions = [
-    "Closed finite state and action domains",
-    "Sequential atomic steps and stuttering for unlisted pairs",
-    "Discrete progress samples and finite Swift Double logical-point geometry",
-    "Fixed 320 by 640 model viewport",
-]
-
-struct Provenance: Encodable {
-    let method: String
-    let executed: Bool
-}
-
-struct Report: Encodable {
-    let schemaVersion = 2
-    let model = "modal-v0"
-    let law: String
-    let backend: String
-    let semantics: String
-    let status: GuaranteeStatus
-    let scope: String
-    let reason: String
-    let visitedStates: Int
-    let checkedTransitions: Int
-    let maxDepth: Int
-    let maxStates: Int
+    let name: String
+    let baseline: Artifact
+    let laws: [Law]
     let assumptions: [String]
-    let identity: EvidenceIdentity
-    let provenance: Provenance
-    let counterexample: [ModalAction]?
-    let violatingState: ModalState?
-    let replayFile: String?
 
-    var exitCode: Int32 {
-        switch status {
-        case .exhaustive, .proved: 0
-        case .refuted: 1
-        default: 2
-        }
+    var certificateAssumptions: [String] {
+        assumptions + [
+            "The Swift interpreter supplies the finite law truth table",
+            "The certificate generator represents the same transition relation as the Swift model",
+        ]
     }
-}
 
-struct ReplayReport: Encodable {
-    let law: String
-    let identity: EvidenceIdentity
-    let actions: [ModalAction]
-    let violatingState: ModalState
-    let status = GuaranteeStatus.refuted
-    let provenance = Provenance(method: "runtime-replay", executed: true)
-}
+    func check(_ options: CheckOptions) throws -> Int32 {
+        let artifact = try options.modelFile.map { location in
+            try CanonicalIR.decode(Artifact.self, from: Data(contentsOf: URL(fileURLWithPath: location)))
+        } ?? baseline
+        try validateDomain(artifact)
+        let model = try artifact.validated()
+        let selected = options.lawID.map { id in laws.filter { $0.id == id } } ?? (options.all ? laws : Array(laws.prefix(1)))
+        guard !selected.isEmpty else { throw UsageError("Unknown law: \(options.lawID ?? "").") }
+        let cache = EvidenceCache(directory: URL(fileURLWithPath: options.cacheDirectory, isDirectory: true))
+        let proofAssumptions = options.backend == "explorer" ? assumptions : certificateAssumptions
 
-struct UsageError: Error, CustomStringConvertible {
-    let description: String
-    init(_ description: String) { self.description = description }
-}
-
-struct CheckOptions {
-    let laws: [ModalLaw]
-    let all: Bool
-    let backend: String
-    let maxDepth: Int
-    let maxStates: Int
-    let modelFile: String?
-    let replayDirectory: String?
-
-    init(_ arguments: ArraySlice<String>) throws {
-        var arguments = arguments
-        var options: [String: String] = [:]
-        var all = false
-        while let option = arguments.popFirst() {
-            if option == "--all", !all {
-                all = true
-                continue
+        let reports = try selected.map { law -> Result in
+            let identity = try EvidenceIdentity(model: artifact, law: law, assumptions: proofAssumptions)
+            let key = EvidenceCache.Key(identity: identity, semantics: artifact.semantics,
+                                        maxDepth: options.maxDepth, maxStates: options.maxStates)
+            let prior: Result? = options.changed || options.audit && options.backend == "explorer"
+                ? try cache.read(Result.self, key: key) : nil
+            if options.changed, var prior, prior.status == .exhaustive, prior.identity == identity {
+                prior.cache = "hit"
+                return prior
             }
-            guard ["--law", "--backend", "--max-depth", "--max-states", "--model-file", "--replay-dir"].contains(option),
-                  options[option] == nil, let value = arguments.popFirst(),
-                  !value.isEmpty, !value.hasPrefix("--") else {
-                throw UsageError("Invalid or duplicate option: \(option). Run vung --help.")
+            let result = try Explorer.check(model, projections: artifact.projections, law: law,
+                                            maxDepth: options.maxDepth, maxStates: options.maxStates)
+
+            var proof: ProofReceipt?
+            if result.status == .exhaustive && options.backend != "explorer" {
+                let certificate = try Explorer.certificate(model, projections: artifact.projections, law: law)
+                let source = options.backend == "lean" ? LeanBackend.encode(certificate)
+                    : Z3Backend.encode(certificate, timeout: options.timeout)
+                proof = try runProof(source, backend: options.backend, directory: options.artifactDirectory,
+                                     identity: identity, timeout: options.timeout)
             }
-            options[option] = value
-        }
-        guard !all || options["--law"] == nil else {
-            throw UsageError("Choose either --all or --law.")
-        }
-        if all {
-            laws = ModalLaws.all
-        } else {
-            let lawID = options["--law"] ?? ModalLaws.validity.id
-            guard let law = ModalLaws.all.first(where: { $0.id == lawID }) else {
-                throw UsageError("Unknown law: \(lawID).")
+
+            var replayFile: String?
+            if result.status == .refuted {
+                let witness = try Witness(model: artifact, law: law, assumptions: proofAssumptions, result: result)
+                if let directory = options.replayDirectory {
+                    let parent = URL(fileURLWithPath: directory, isDirectory: true)
+                    try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
+                    let filename = "\(law.id).replay.json"
+                    let bytes = try CanonicalIR.encode(witness) + Data([10])
+                    try bytes.write(to: parent.appendingPathComponent(filename), options: .atomic)
+                    replayFile = filename
+                }
             }
-            laws = [law]
+
+            let provenance = Provenance(method: proof == nil ? "finite-reachability" : "finite-closure-certificate",
+                                        executed: proof?.result.version != nil || proof == nil,
+                                        proof: proof?.result, artifact: proof?.artifact, artifactHash: proof?.artifactHash,
+                                        timeoutSeconds: proof?.timeoutSeconds)
+            var report = Result(model: name, law: law.id, backend: options.backend, semantics: artifact.semantics,
+                                status: proof?.result.status ?? result.status, scope: law.scope.rawValue,
+                                reason: proof?.result.reason ?? result.reason, visitedStates: result.visitedStates,
+                                checkedTransitions: result.checkedTransitions, maxDepth: options.maxDepth,
+                                maxStates: options.maxStates, assumptions: proofAssumptions, identity: identity,
+                                provenance: provenance, counterexample: result.counterexample,
+                                violatingState: result.violatingState, replayFile: replayFile)
+            if options.audit {
+                if let prior, prior.status != report.status || prior.visitedStates != report.visitedStates ||
+                    prior.checkedTransitions != report.checkedTransitions {
+                    throw UsageError("Fresh verification disagrees with cached evidence for \(law.id).")
+                }
+                report.cache = prior == nil ? "fresh" : "confirmed"
+            } else if options.changed {
+                if report.status == .exhaustive { try cache.write(report, key: key) }
+                report.cache = "miss"
+            }
+            return report
         }
-        self.all = all
-        backend = options["--backend"] ?? "explorer"
-        guard ["explorer", "lean", "z3"].contains(backend) else {
-            throw UsageError("Unknown backend: \(backend).")
+
+        if options.all, options.lawID == nil { try printReport(reports) }
+        else { try printReport(reports[0]) }
+        if reports.contains(where: { $0.exitCode == 1 }) { return 1 }
+        return reports.map(\.exitCode).max() ?? 2
+    }
+
+    func replay(_ data: Data) throws -> Int32 {
+        let witness = try CanonicalIR.decode(Witness.self, from: data)
+        try validateDomain(witness.model)
+        guard let law = laws.first(where: { $0.id == witness.law.id }),
+              try CanonicalIR.hash(law) == witness.identity.lawHash,
+              [assumptions, certificateAssumptions].contains(witness.assumptions) else { throw ArtifactError.identityMismatch }
+        let state = try witness.replay()
+        try printReport(ReplayReport(law: law.id, identity: witness.identity, actions: witness.actions, violatingState: state))
+        return 0
+    }
+
+    private func validateDomain(_ artifact: Artifact) throws {
+        guard artifact.states == baseline.states, artifact.actions == baseline.actions, artifact.initial == baseline.initial,
+              Set(artifact.projections.scalars.map(\.field)) == Set(baseline.projections.scalars.map(\.field)),
+              Set(artifact.projections.booleans.map(\.field)) == Set(baseline.projections.booleans.map(\.field)) else {
+            throw UsageError("The model must retain the declared state, action, initial state and field domains.")
         }
-        guard let depth = Int(options["--max-depth"] ?? "16"), depth >= 0,
-              let states = Int(options["--max-states"] ?? "10000"), states > 0 else {
-            throw UsageError("Depth must be nonnegative and the state budget positive.")
-        }
-        maxDepth = depth
-        maxStates = states
-        modelFile = options["--model-file"]
-        replayDirectory = options["--replay-dir"]
     }
 }
 
-func modalIR() throws -> ModalIR {
-    try ModalIR(ModalExample.model(), projections: ModalExample.projections)
+func modal() throws -> Suite<ModalState, ModalAction, ModalScalarField, ModalBooleanField> {
+    try Suite(name: "modal-v0", baseline: .init(ModalExample.model(), projections: ModalExample.projections),
+              laws: ModalLaws.all, assumptions: [
+                  "Closed finite state and action domains",
+                  "Sequential atomic steps and stuttering for unlisted pairs",
+                  "Discrete progress samples and finite Swift Double logical-point geometry",
+                  "Fixed 320 by 640 model viewport",
+              ])
 }
 
-func validateModalDomain(_ model: ModalIR) throws {
-    let fields = ModalExample.projections
-    guard model.states == ModalState.allCases, model.actions == ModalAction.allCases,
-          model.initial == .hidden,
-          Set(model.projections.scalars.map(\.field)) == Set(fields.scalars.map(\.field)),
-          Set(model.projections.booleans.map(\.field)) == Set(fields.booleans.map(\.field)) else {
-        throw UsageError("The model must retain the modal state, action, initial state and field domains.")
-    }
-}
-
-func printReport(_ report: some Encodable) throws {
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-    FileHandle.standardOutput.write(try encoder.encode(report) + Data([10]))
-}
-
-func check(_ options: CheckOptions) throws -> Int32 {
-    let artifact: ModalIR
-    if let modelFile = options.modelFile {
-        artifact = try CanonicalIR.decode(ModalIR.self, from: Data(contentsOf: URL(fileURLWithPath: modelFile)))
-    } else {
-        artifact = try modalIR()
-    }
-    try validateModalDomain(artifact)
-    let model = try artifact.validated()
-    let reports = try options.laws.map { law -> Report in
-        let identity = try EvidenceIdentity(model: artifact, law: law, assumptions: assumptions)
-        let availability = options.backend == "lean" ? LeanBackend.availability : Z3Backend.availability
-        let result = options.backend == "explorer" ? try Explorer.check(
-            model, projections: artifact.projections, law: law,
-            maxDepth: options.maxDepth, maxStates: options.maxStates
-        ) : nil
-        var replayFile: String?
-        if let directory = options.replayDirectory, let result, result.status == .refuted {
-            let replay = try ModalReplay(model: artifact, law: law, assumptions: assumptions, result: result)
-            let parent = URL(fileURLWithPath: directory, isDirectory: true)
-            try FileManager.default.createDirectory(at: parent, withIntermediateDirectories: true)
-            let filename = "\(law.id).replay.json"
-            try (CanonicalIR.encode(replay) + Data([10])).write(to: parent.appendingPathComponent(filename), options: .atomic)
-            replayFile = filename
-        }
-        return Report(law: law.id, backend: options.backend, semantics: artifact.semantics,
-                      status: result?.status ?? availability.status, scope: law.scope.rawValue,
-                      reason: result?.reason ?? availability.reason, visitedStates: result?.visitedStates ?? 0,
-                      checkedTransitions: result?.checkedTransitions ?? 0, maxDepth: options.maxDepth,
-                      maxStates: options.maxStates, assumptions: assumptions, identity: identity,
-                      provenance: Provenance(method: result == nil ? "capability" : "finite-reachability",
-                                             executed: result != nil),
-                      counterexample: result?.counterexample, violatingState: result?.violatingState,
-                      replayFile: replayFile)
-    }
-    if options.all {
-        try printReport(reports)
-    } else {
-        try printReport(reports[0])
-    }
-    if reports.contains(where: { $0.exitCode == 1 }) { return 1 }
-    return reports.map(\.exitCode).max() ?? 2
+func checkout() throws -> Suite<CheckoutState, CheckoutAction, String, String> {
+    let model = try Checkout.model()
+    let fields = try FiniteProjections<CheckoutState, String, String>(scalars: [], booleans: [])
+    return Suite(name: "checkout", baseline: .init(model, projections: fields), laws: Checkout.laws(for: model),
+                 assumptions: [
+                     "Closed finite cart and action domains with sequential atomic steps",
+                     "At most three items and two request attempts per order",
+                     "Responses are explicit simulated events and carry their original request generation",
+                 ])
 }
 
 func run(_ arguments: [String]) throws -> Int32 {
     if arguments == ["--help"] || arguments.isEmpty {
         print("""
-        Usage: vung check modal [--all | --law ID] [--backend explorer|lean|z3]
-                                [--max-depth N] [--max-states N] [--model-file PATH] [--replay-dir PATH]
-               vung export modal
+        Usage: vung check modal|checkout [--all | --law ID] [--backend explorer|lean|z3]
+                         [--max-depth N] [--max-states N] [--timeout SECONDS]
+                         [--model-file PATH] [--replay-dir PATH] [--artifact-dir PATH]
+                         [--changed | --fresh] [--cache-dir PATH]
+               vung export modal|checkout
                vung replay PATH
+               vung prove primitives --backend lean|z3 [--law ID]
+               vung audit modal|checkout [--backend explorer|lean|z3]
+               vung benchmark
         """)
         return 0
     }
-    if arguments.starts(with: ["check", "modal"]) {
-        return try check(CheckOptions(arguments.dropFirst(2)))
-    }
-    if arguments == ["export", "modal"] {
-        let model = try modalIR()
-        _ = try model.validated()
-        FileHandle.standardOutput.write(try CanonicalIR.encode(model) + Data([10]))
+    if arguments == ["benchmark"] {
+        try benchmark()
         return 0
     }
-    if arguments.count == 2, arguments.first == "replay" {
-        let data = try Data(contentsOf: URL(fileURLWithPath: arguments[1]))
-        let replay = try CanonicalIR.decode(ModalReplay.self, from: data)
-        try validateModalDomain(replay.model)
-        guard let law = ModalLaws.all.first(where: { $0.id == replay.law.id }),
-              try CanonicalIR.hash(law) == replay.identity.lawHash, replay.assumptions == assumptions else {
-            throw ArtifactError.identityMismatch
+    guard arguments.count >= 2 else { throw UsageError("Unsupported command. Run vung --help.") }
+    switch (arguments[0], arguments[1]) {
+    case ("check", "modal"), ("audit", "modal"):
+        return try modal().check(CheckOptions(arguments.dropFirst(2), audit: arguments[0] == "audit"))
+    case ("check", "checkout"), ("audit", "checkout"):
+        return try checkout().check(CheckOptions(arguments.dropFirst(2), audit: arguments[0] == "audit"))
+    case ("check", "--changed"):
+        let trailing = arguments.dropFirst(2)
+        if trailing.first == "checkout" {
+            return try checkout().check(CheckOptions((["--changed"] + Array(trailing.dropFirst()))[...]))
         }
-        let state = try replay.replay()
-        try printReport(ReplayReport(law: law.id, identity: replay.identity, actions: replay.actions, violatingState: state))
-        return 0
+        let options = trailing.first == "modal" ? trailing.dropFirst() : trailing
+        return try modal().check(CheckOptions((["--changed"] + Array(options))[...]))
+    case ("prove", "primitives"), ("audit", "primitives"):
+        return try provePrimitives(CheckOptions(arguments.dropFirst(2)))
+    case ("export", "modal") where arguments.count == 2:
+        try printCanonical(modal().baseline)
+    case ("export", "checkout") where arguments.count == 2:
+        try printCanonical(checkout().baseline)
+    case ("replay", let path) where arguments.count == 2:
+        let data = try Data(contentsOf: URL(fileURLWithPath: path))
+        struct Header: Decodable {
+            struct Law: Decodable { let id: String }
+            let law: Law
+        }
+        let header = try JSONDecoder().decode(Header.self, from: data)
+        return header.law.id.hasPrefix("checkout.") ? try checkout().replay(data) : try modal().replay(data)
+    default:
+        throw UsageError("Unsupported command. Run vung --help.")
     }
-    throw UsageError("Unsupported command. Run vung --help.")
+    return 0
 }
 
 do { exit(try run(Array(CommandLine.arguments.dropFirst()))) }

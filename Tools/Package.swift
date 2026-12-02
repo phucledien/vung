@@ -21,6 +21,8 @@ let package = Package(
         .executableTarget(name: "VungCLI", dependencies: [
             "VungExplorer", "VungLean", "VungSMT", "VungVerification",
             .product(name: "VungCore", package: "Vung"),
+            .product(name: "VungLogic", package: "Vung"),
+            .product(name: "VungWorkbenchExample", package: "Vung"),
             .product(name: "VungModalExample", package: "Vung"),
         ]),
         .testTarget(name: "VungToolsTests", dependencies: [

@@ -3,12 +3,14 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--binary", type=Path)
+parser.add_argument("--with-proofs", action="store_true")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 if args.binary:
@@ -20,8 +22,11 @@ else:
     ).strip()
     binary = Path(directory) / "vung"
 
-def run(arguments, code):
-    result = subprocess.run([str(binary), *arguments], text=True, capture_output=True)
+def run(arguments, code, environment=None):
+    result = subprocess.run(
+        [str(binary), *arguments], text=True, capture_output=True,
+        env={**os.environ, **(environment or {})}, timeout=180,
+    )
     assert result.returncode == code, (arguments, result.returncode, result.stdout, result.stderr)
     return result
 
@@ -45,11 +50,15 @@ assert json.loads(run(["check", "modal", "--law", "modal.reversal"], 0).stdout)[
 assert json.loads(run(["check", "modal", "--max-depth", "0"], 2).stdout)["status"] == "BOUNDED"
 assert json.loads(run(["check", "modal", "--max-states", "1"], 2).stdout)["status"] == "UNKNOWN"
 for backend in ["lean", "z3"]:
-    unavailable = json.loads(run(["check", "modal", "--backend", backend], 2).stdout)
-    assert unavailable["status"] == "UNSUPPORTED" and unavailable["visitedStates"] == 0
+    with TemporaryDirectory() as directory:
+        unavailable = json.loads(run(
+            ["check", "modal", "--backend", backend, "--artifact-dir", directory], 2,
+            {"VUNG_" + backend.upper(): "/unavailable/vung-test-backend"},
+        ).stdout)
+    assert unavailable["status"] == "UNSUPPORTED"
     assert not unavailable["provenance"]["executed"]
 
-for arguments in [["prove"], ["check", "--changed"], ["check", "modal", "--backend"],
+for arguments in [["prove"], ["check", "unknown"], ["check", "modal", "--backend"],
                   ["check", "modal", "--backend", "bogus"], ["check", "modal", "--law", "bogus"],
                   ["check", "modal", "--all", "--law", "modal.route"], ["check", "modal", "--max-depth", "-1"]]:
     assert run(arguments, 2).stderr
@@ -95,4 +104,65 @@ with TemporaryDirectory() as directory:
     model_path.write_bytes(canonical(model))
     assert "unsupportedSchema" in run(requested, 2).stderr
 
-print("CLI contract passed for law suites, bounds, backend availability, canonical export and runtime replay.")
+checkout = json.loads(run(["check", "checkout", "--all"], 0).stdout)
+assert len(checkout) == 5 and all(
+    report["status"] == "EXHAUSTIVE" and report["visitedStates"] == 120 and report["checkedTransitions"] == 1560
+    for report in checkout
+)
+
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    artifact = json.loads(run(["export", "checkout"], 0).stdout)
+    correct = next(edge for edge in artifact["transitions"] if edge["action"] == "successSecond")
+    artifact["transitions"].append({**correct, "action": "successFirst"})
+    states = {canonical(state): index for index, state in enumerate(artifact["states"])}
+    actions = {action: index for index, action in enumerate(artifact["actions"])}
+    artifact["transitions"].sort(key=lambda edge: (states[canonical(edge["source"])], actions[edge["action"]]))
+    candidate = root / "checkout.json"
+    candidate.write_bytes(canonical(artifact))
+    result = json.loads(run(
+        ["check", "checkout", "--law", "checkout.stale-reply", "--model-file", str(candidate), "--replay-dir", directory], 1,
+    ).stdout)
+    assert result["counterexample"][-1] == "successFirst"
+    assert result["violatingState"]["route"] == "complete"
+    replay = json.loads(run(["replay", str(root / result["replayFile"])], 0).stdout)
+    assert replay["status"] == "REFUTED" and replay["violatingState"] == result["violatingState"]
+
+with TemporaryDirectory() as directory:
+    options = ["--all", "--cache-dir", directory]
+    first = json.loads(run(["check", "modal", "--changed", *options], 0).stdout)
+    second = json.loads(run(["check", "--changed", "modal", *options], 0).stdout)
+    assert all(law["cache"] == "miss" for law in first)
+    assert all(law["cache"] == "hit" for law in second)
+    audit = json.loads(run(["audit", "modal", *options], 0).stdout)
+    assert all(law["cache"] == "confirmed" for law in audit)
+    entry = next(Path(directory).glob("*.json"))
+    entry.write_bytes(b"{}")
+    repaired = json.loads(run(["check", "modal", "--changed", *options], 0).stdout)
+    assert sum(law["cache"] == "miss" for law in repaired) == 1
+    resized = json.loads(run(["check", "modal", "--changed", "--max-depth", "33", *options], 0).stdout)
+    assert all(law["cache"] == "miss" for law in resized)
+
+if args.with_proofs:
+    with TemporaryDirectory() as directory:
+        def validate_artifact(path, digest):
+            assert hashlib.sha256(Path(path).read_bytes()).hexdigest() == digest
+
+        for backend, trust in [("z3", "smt-solver-trusted"), ("lean", "lean-kernel")]:
+            proof_options = ["--backend", backend, "--artifact-dir", directory]
+            for suite, count in [("modal", 6), ("checkout", 5)]:
+                checked = json.loads(run(["check", suite, "--all", *proof_options], 0).stdout)
+                assert len(checked) == count and all(law["status"] == "PROVED" for law in checked)
+                for law in checked:
+                    evidence = law["provenance"]
+                    assert evidence["trustBasis"] == trust and evidence["version"]
+                    assert evidence["timeoutSeconds"] == 10
+                    validate_artifact(evidence["artifact"], evidence["artifactHash"])
+            primitives = json.loads(run(["prove", "primitives", *proof_options], 0).stdout)
+            assert len(primitives) == 2
+            assert all(law["status"] == "PROVED" and law["proof"]["result"]["trustBasis"] == trust for law in primitives)
+            assert primitives[1]["dependencyHashes"] == [primitives[0]["proof"]["artifactHash"]]
+            for law in primitives:
+                validate_artifact(law["proof"]["artifact"], law["proof"]["artifactHash"])
+
+print("CLI contract passed for both suites, bounds, canonical export, replay, and incremental audit.")

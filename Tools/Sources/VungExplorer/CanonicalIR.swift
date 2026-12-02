@@ -20,8 +20,10 @@ public enum CanonicalIR {
     }
 
     public static func hash(_ value: some Encodable) throws -> String {
-        try SHA256.hexDigest(encode(value))
+        try hashBytes(encode(value))
     }
+
+    public static func hashBytes(_ data: Data) -> String { SHA256.hexDigest(data) }
 }
 
 public struct ProjectedModel<
