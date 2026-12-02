@@ -1,0 +1,632 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0E2063FAE4B8DF3CEB1CD79B /* Vung in Frameworks */ = {isa = PBXBuildFile; productRef = FF7D61F447CEC0BB5C35D450 /* Vung */; };
+		1D45B063DFE760CC76E3A136 /* Vung in Frameworks */ = {isa = PBXBuildFile; productRef = 071E6E4A98912AC34546B4A2 /* Vung */; };
+		200306D6D046B956CC710AB0 /* MotionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9807A92253DA52D7EF1ED16 /* MotionView.swift */; };
+		4DEF2BE63E903F5A263F00B8 /* ComponentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3617631C3700DA87C36DE2 /* ComponentView.swift */; };
+		5D5032ADF08BCF09C19B89AB /* MotionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9807A92253DA52D7EF1ED16 /* MotionView.swift */; };
+		6651DDCFDD9C8D65773D78A1 /* ComponentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A3617631C3700DA87C36DE2 /* ComponentView.swift */; };
+		7A6769DF5AF27F2F08B9E43C /* CheckoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FE13646B6DB454F95A8B8D /* CheckoutView.swift */; };
+		7B1149ED3A06D605EC9606E9 /* WorkbenchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC41A02B53BC45BE0FD0CA2E /* WorkbenchApp.swift */; };
+		94B4666F68725CF36376772F /* WorkbenchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC41A02B53BC45BE0FD0CA2E /* WorkbenchApp.swift */; };
+		AD12C7ADA975E63C481EC532 /* WorkbenchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCE899635FDE82D05DD53BC7 /* WorkbenchUITests.swift */; };
+		B8B11BEC9B60179CB5FD4E26 /* VungWorkbenchExample in Frameworks */ = {isa = PBXBuildFile; productRef = 0D23873F11B8C99CF5028C42 /* VungWorkbenchExample */; };
+		E169D659C7C2443876FB5083 /* VungWorkbenchExample in Frameworks */ = {isa = PBXBuildFile; productRef = 335D1ABF266968F3B60AD8A1 /* VungWorkbenchExample */; };
+		E8AA16B2954A402D31D505CD /* CheckoutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5FE13646B6DB454F95A8B8D /* CheckoutView.swift */; };
+		FED1C75F7B1EC6C9314BD12C /* WorkbenchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCE899635FDE82D05DD53BC7 /* WorkbenchUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		CB2CC1E8234595D150B9EB7A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 712EF686BEED39B88323BA49 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 2736FDDB8F2E8204A426C171;
+			remoteInfo = VungWorkbench_macOS;
+		};
+		FDDA9029C720DD6A59B80F97 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 712EF686BEED39B88323BA49 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 1D9D38E004563C1FCA250E42;
+			remoteInfo = VungWorkbench_iOS;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		028E8302567335A6AA489271 /* VungWorkbench.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = VungWorkbench.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		280044C129B97A969C7D7AF7 /* VungWorkbench_macOS_Tests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VungWorkbench_macOS_Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		4A3617631C3700DA87C36DE2 /* ComponentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentView.swift; sourceTree = "<group>"; };
+		59288262434AFEF3E396E3A8 /* VungWorkbench.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = VungWorkbench.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8C502728B510355CDBBAD1CE /* vung */ = {isa = PBXFileReference; lastKnownFileType = folder; name = vung; path = ../../..; sourceTree = SOURCE_ROOT; };
+		A5FE13646B6DB454F95A8B8D /* CheckoutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckoutView.swift; sourceTree = "<group>"; };
+		CC41A02B53BC45BE0FD0CA2E /* WorkbenchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkbenchApp.swift; sourceTree = "<group>"; };
+		D80D8B37D6FE9754225CF21F /* VungWorkbench_iOS_Tests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VungWorkbench_iOS_Tests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D9807A92253DA52D7EF1ED16 /* MotionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionView.swift; sourceTree = "<group>"; };
+		DCE899635FDE82D05DD53BC7 /* WorkbenchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkbenchUITests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		04D2E32734939750DC562D66 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1D45B063DFE760CC76E3A136 /* Vung in Frameworks */,
+				B8B11BEC9B60179CB5FD4E26 /* VungWorkbenchExample in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F406ADEC5109491A47781D58 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0E2063FAE4B8DF3CEB1CD79B /* Vung in Frameworks */,
+				E169D659C7C2443876FB5083 /* VungWorkbenchExample in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		677E1C0B25BF90CE6E28FC24 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A5FE13646B6DB454F95A8B8D /* CheckoutView.swift */,
+				4A3617631C3700DA87C36DE2 /* ComponentView.swift */,
+				D9807A92253DA52D7EF1ED16 /* MotionView.swift */,
+				CC41A02B53BC45BE0FD0CA2E /* WorkbenchApp.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		82F64B059074BEB1C61CC625 = {
+			isa = PBXGroup;
+			children = (
+				A0A1DFEB49EA8B2745AB44FE /* Packages */,
+				677E1C0B25BF90CE6E28FC24 /* Sources */,
+				DB42F6F8B6B59ABAB45D5BF3 /* UITests */,
+				A56D32FB64AA4F688F70288A /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A0A1DFEB49EA8B2745AB44FE /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				8C502728B510355CDBBAD1CE /* vung */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		A56D32FB64AA4F688F70288A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D80D8B37D6FE9754225CF21F /* VungWorkbench_iOS_Tests.xctest */,
+				280044C129B97A969C7D7AF7 /* VungWorkbench_macOS_Tests.xctest */,
+				028E8302567335A6AA489271 /* VungWorkbench.app */,
+				59288262434AFEF3E396E3A8 /* VungWorkbench.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DB42F6F8B6B59ABAB45D5BF3 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				DCE899635FDE82D05DD53BC7 /* WorkbenchUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		1D9D38E004563C1FCA250E42 /* VungWorkbench_iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 47EC784804AB9EDA8A9A4AA6 /* Build configuration list for PBXNativeTarget "VungWorkbench_iOS" */;
+			buildPhases = (
+				06FE75E4CDD511346B7B5E71 /* Sources */,
+				F406ADEC5109491A47781D58 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VungWorkbench_iOS;
+			packageProductDependencies = (
+				FF7D61F447CEC0BB5C35D450 /* Vung */,
+				335D1ABF266968F3B60AD8A1 /* VungWorkbenchExample */,
+			);
+			productName = VungWorkbench_iOS;
+			productReference = 028E8302567335A6AA489271 /* VungWorkbench.app */;
+			productType = "com.apple.product-type.application";
+		};
+		230B4CAA2391388F513DEB39 /* VungWorkbench_iOS_Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 999AF39EACAB038277D6633F /* Build configuration list for PBXNativeTarget "VungWorkbench_iOS_Tests" */;
+			buildPhases = (
+				6025DCBF215C6CADFA81FC37 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				86338B3C3AEDC16B6A42D8C9 /* PBXTargetDependency */,
+			);
+			name = VungWorkbench_iOS_Tests;
+			packageProductDependencies = (
+			);
+			productName = VungWorkbench_iOS_Tests;
+			productReference = D80D8B37D6FE9754225CF21F /* VungWorkbench_iOS_Tests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		2736FDDB8F2E8204A426C171 /* VungWorkbench_macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CB8D77A996EDFB7EB3388700 /* Build configuration list for PBXNativeTarget "VungWorkbench_macOS" */;
+			buildPhases = (
+				72428090404498DE7F929DF7 /* Sources */,
+				04D2E32734939750DC562D66 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = VungWorkbench_macOS;
+			packageProductDependencies = (
+				071E6E4A98912AC34546B4A2 /* Vung */,
+				0D23873F11B8C99CF5028C42 /* VungWorkbenchExample */,
+			);
+			productName = VungWorkbench_macOS;
+			productReference = 59288262434AFEF3E396E3A8 /* VungWorkbench.app */;
+			productType = "com.apple.product-type.application";
+		};
+		7D473157EABF6900D15D84B6 /* VungWorkbench_macOS_Tests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = ED45310166E039B54E8EF1B5 /* Build configuration list for PBXNativeTarget "VungWorkbench_macOS_Tests" */;
+			buildPhases = (
+				A86EB3BE5183A2A19BCF919A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				EAA857FB9497E7697B54D84A /* PBXTargetDependency */,
+			);
+			name = VungWorkbench_macOS_Tests;
+			packageProductDependencies = (
+			);
+			productName = VungWorkbench_macOS_Tests;
+			productReference = 280044C129B97A969C7D7AF7 /* VungWorkbench_macOS_Tests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		712EF686BEED39B88323BA49 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					230B4CAA2391388F513DEB39 = {
+						TestTargetID = 1D9D38E004563C1FCA250E42;
+					};
+					7D473157EABF6900D15D84B6 = {
+						TestTargetID = 2736FDDB8F2E8204A426C171;
+					};
+				};
+			};
+			buildConfigurationList = CB276C5920D5104F2FAD6FA6 /* Build configuration list for PBXProject "VungWorkbench" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 82F64B059074BEB1C61CC625;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				1EEFF6D2ABE2559B7F7224FC /* XCLocalSwiftPackageReference "../../.." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = A56D32FB64AA4F688F70288A /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				1D9D38E004563C1FCA250E42 /* VungWorkbench_iOS */,
+				2736FDDB8F2E8204A426C171 /* VungWorkbench_macOS */,
+				230B4CAA2391388F513DEB39 /* VungWorkbench_iOS_Tests */,
+				7D473157EABF6900D15D84B6 /* VungWorkbench_macOS_Tests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		06FE75E4CDD511346B7B5E71 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E8AA16B2954A402D31D505CD /* CheckoutView.swift in Sources */,
+				4DEF2BE63E903F5A263F00B8 /* ComponentView.swift in Sources */,
+				200306D6D046B956CC710AB0 /* MotionView.swift in Sources */,
+				94B4666F68725CF36376772F /* WorkbenchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6025DCBF215C6CADFA81FC37 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FED1C75F7B1EC6C9314BD12C /* WorkbenchUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		72428090404498DE7F929DF7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7A6769DF5AF27F2F08B9E43C /* CheckoutView.swift in Sources */,
+				6651DDCFDD9C8D65773D78A1 /* ComponentView.swift in Sources */,
+				5D5032ADF08BCF09C19B89AB /* MotionView.swift in Sources */,
+				7B1149ED3A06D605EC9606E9 /* WorkbenchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A86EB3BE5183A2A19BCF919A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AD12C7ADA975E63C481EC532 /* WorkbenchUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		86338B3C3AEDC16B6A42D8C9 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 1D9D38E004563C1FCA250E42 /* VungWorkbench_iOS */;
+			targetProxy = FDDA9029C720DD6A59B80F97 /* PBXContainerItemProxy */;
+		};
+		EAA857FB9497E7697B54D84A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 2736FDDB8F2E8204A426C171 /* VungWorkbench_macOS */;
+			targetProxy = CB2CC1E8234595D150B9EB7A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		016B0E389ED3085091F7E259 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.phucledien.vung.workbench.macos-tests";
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = VungWorkbench_macOS;
+			};
+			name = Release;
+		};
+		027EFD0F6A5A44940DC5A668 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.phucledien.vung.workbench.ios-tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = VungWorkbench_iOS;
+			};
+			name = Debug;
+		};
+		12E984370A700B9969D71874 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Vung Workbench";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.phucledien.vung.workbench;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		27DE5073624758C9CA821760 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_NAME = VungWorkbench;
+				SDKROOT = macosx;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		55B08F0008FBF5C88EFEA86C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.phucledien.vung.workbench.macos-tests";
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = VungWorkbench_macOS;
+			};
+			name = Debug;
+		};
+		5EEDC8C240E83DACF7D7320D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_NAME = VungWorkbench;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		9366A85E56423FB7F0EFCAE2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_NAME = VungWorkbench;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		993BB0D80308E60F2D3690BA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "com.phucledien.vung.workbench.ios-tests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = VungWorkbench_iOS;
+			};
+			name = Release;
+		};
+		9947E03D08E8DAEC6C2E8A59 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Vung Workbench";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.phucledien.vung.workbench;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A67C933F83F23519C230C1A3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_NAME = VungWorkbench;
+				SDKROOT = macosx;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		47EC784804AB9EDA8A9A4AA6 /* Build configuration list for PBXNativeTarget "VungWorkbench_iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9366A85E56423FB7F0EFCAE2 /* Debug */,
+				5EEDC8C240E83DACF7D7320D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		999AF39EACAB038277D6633F /* Build configuration list for PBXNativeTarget "VungWorkbench_iOS_Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				027EFD0F6A5A44940DC5A668 /* Debug */,
+				993BB0D80308E60F2D3690BA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CB276C5920D5104F2FAD6FA6 /* Build configuration list for PBXProject "VungWorkbench" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				12E984370A700B9969D71874 /* Debug */,
+				9947E03D08E8DAEC6C2E8A59 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CB8D77A996EDFB7EB3388700 /* Build configuration list for PBXNativeTarget "VungWorkbench_macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A67C933F83F23519C230C1A3 /* Debug */,
+				27DE5073624758C9CA821760 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		ED45310166E039B54E8EF1B5 /* Build configuration list for PBXNativeTarget "VungWorkbench_macOS_Tests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				55B08F0008FBF5C88EFEA86C /* Debug */,
+				016B0E389ED3085091F7E259 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		1EEFF6D2ABE2559B7F7224FC /* XCLocalSwiftPackageReference "../../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		071E6E4A98912AC34546B4A2 /* Vung */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Vung;
+		};
+		0D23873F11B8C99CF5028C42 /* VungWorkbenchExample */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VungWorkbenchExample;
+		};
+		335D1ABF266968F3B60AD8A1 /* VungWorkbenchExample */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = VungWorkbenchExample;
+		};
+		FF7D61F447CEC0BB5C35D450 /* Vung */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Vung;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 712EF686BEED39B88323BA49 /* Project object */;
+}

@@ -1,0 +1,61 @@
+name: VungWorkbench
+options:
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+packages:
+  Vung:
+    path: ../../..
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    GENERATE_INFOPLIST_FILE: YES
+    PRODUCT_BUNDLE_IDENTIFIER: com.phucledien.vung.workbench
+    INFOPLIST_KEY_CFBundleDisplayName: Vung Workbench
+targets:
+  VungWorkbench:
+    type: application
+    platform: [iOS, macOS]
+    sources: [Sources]
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    dependencies:
+      - package: Vung
+        product: Vung
+      - package: Vung
+        product: VungWorkbenchExample
+  VungWorkbench_iOS_Tests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phucledien.vung.workbench.ios-tests
+        TEST_TARGET_NAME: VungWorkbench_iOS
+    dependencies:
+      - target: VungWorkbench_iOS
+  VungWorkbench_macOS_Tests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources: [UITests]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.phucledien.vung.workbench.macos-tests
+        TEST_TARGET_NAME: VungWorkbench_macOS
+    dependencies:
+      - target: VungWorkbench_macOS
+schemes:
+  VungWorkbench_iOS:
+    build:
+      targets:
+        VungWorkbench_iOS: all
+    test:
+      targets: [VungWorkbench_iOS_Tests]
+  VungWorkbench_macOS:
+    build:
+      targets:
+        VungWorkbench_macOS: all
+    test:
+      targets: [VungWorkbench_macOS_Tests]

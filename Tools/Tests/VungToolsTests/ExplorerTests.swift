@@ -2,8 +2,6 @@ import XCTest
 import VungCore
 import VungLogic
 import VungExplorer
-import VungLean
-import VungSMT
 import VungRuntime
 import VungModalExample
 
@@ -39,8 +37,7 @@ final class ExplorerTests: XCTestCase {
         XCTAssertEqual(try Explorer.check(model, law: ModalExample.validity, maxStates: 1).status, .unknown)
         XCTAssertEqual(try Explorer.check(model, law: ModalExample.validity, maxDepth: -1).status, .error)
         XCTAssertEqual(try Explorer.check(model, law: ModalExample.validity, maxStates: 0).status, .error)
-        XCTAssertEqual(LeanBackend.availability.status, .unsupported)
-        XCTAssertEqual(Z3Backend.availability.status, .unsupported)
+
     }
 
     func testInitialViolationAndUnreachableBadState() throws {

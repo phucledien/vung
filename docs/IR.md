@@ -1,44 +1,37 @@
-# Typed IR and evolution
+# Typed IR
 
-## Current fragment
+`FiniteModel<State, Action>` represents ordered finite domains and a validated
+transition table with implicit stuttering. `FiniteProjections` attaches ordered
+scalar and Boolean field bindings to states. The modal runtime and explorer
+both use the projection interpreter.
 
-`FiniteModel<State, Action>` plus `Transition<State, Action>` prevents mixing
-action/state domains at compile time and validates membership and determinism
-at construction. Arrays preserve a traversal order. The runtime and explorer
-consume the same immutable value and the same `step` implementation. Laws have
-a separate `StatePredicate<State>` expression tree.
+- Scalars support binary64 constants, typed reads, addition, subtraction,
+  multiplication and conditional selection.
+- Boolean expressions support constants, typed reads, conjunction, disjunction,
+  negation, equivalence and scalar comparisons.
+- Scalar bindings can read previously bound scalars. Boolean bindings can read
+  declared states and scalars. Validation rejects duplicate, missing, forward and
+  circular field reads, including those in unused branches.
+- A law can read source state and fields. Edge laws can also read the action and
+  target state and fields. Fixed-action path laws read both endpoints after
+  running their declared action sequence.
 
-This is executable typed IR, but it is **not** yet a typed numeric expression
-language, a serializable interchange format, or a formally defined Lean IR.
-The modal's layout, progress and route projections are ordinary Swift functions.
-Their tests provide TESTED evidence, not translated symbolic guarantees.
+## Canonical artifacts
 
-## Proposed next fragment
+`vung export modal` emits compact UTF-8 JSON with sorted object keys. The model
+schema and semantics versions are explicit. Transition rows are normalized to
+state and action domain order. Domain and expression operand order is retained.
+Scalar constants use 16 lowercase hexadecimal digits for the IEEE 754 binary64
+bits, preserving signed zero. Stable modal symbols use raw string identifiers.
 
-- Explicit value sorts: Bool, finite enums, bounded integers and a selected exact
-  rational representation. Float support requires separate semantics.
-- Typed expressions: literals, field reads, Boolean operators, comparison and
-  supported arithmetic; no opaque Swift closures accepted for proof export.
-- Transition nodes: guard, simultaneous assignment from pre-state, explicit
-  effect requests, and deterministically ordered rule selection or rejection of
-  ambiguous guards. Select and document one policy before implementation.
-- Typed projections for geometry, route and motion; separate observation laws.
-- Law ASTs for state, edge and later temporal properties with capability checks.
+Candidate and replay files must match their canonical encoding, with an optional
+final newline. Decoding rejects unknown tags and noncanonical data. Validation
+rejects unsupported versions, out-of-domain reads and nonfinite values.
+SHA-256 identifies the model, law and assumptions independently. Replay
+recomputes all three and checks the witness through the Swift runtime.
 
-The elaborator must reject unsupported syntax rather than silently approximate
-it. Export should retain source locations for diagnostics. Backend lowering must
-preserve sorts and numeric semantics; the Swift frontend cannot smuggle arbitrary
-code into a verified expression by hiding it behind a callback.
+## Planned extensions
 
-## Identity and normalization
-
-Future canonical serialization needs a schema version, explicit tags, stable
-symbol identifiers, numeric encodings and deterministic ordering. Semantic hashes
-must exclude incidental source locations but include every execution-relevant
-field. Hash collisions and malformed decoding must fail closed. Never use Swift's
-randomized `Hasher` output as a persistent evidence key.
-
-Changing stutter behavior, arithmetic, rule priority or effects increments the
-semantics version and invalidates dependent evidence. Maintain round-trip,
-golden encoding, interpreter/backend differential and mutation fixtures before
-enabling cache reuse or cross-process proof artifacts.
+Additional numeric sorts, simultaneous assignment, effect requests and source
+locations are outside this fragment. An implementation change that alters
+stuttering, arithmetic or expression semantics requires a new semantics version.

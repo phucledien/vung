@@ -4,17 +4,23 @@ import VungLayout
 import VungFlow
 import VungMotion
 
-public enum ModalState: String, CaseIterable, Hashable, Sendable {
+public enum ModalState: String, CaseIterable, Codable, Hashable, Sendable {
     case hidden, opening, openingHalf, visible, closing, closingHalf
-    /// A deliberately unreachable state for negative verification fixtures.
     case invalid
 }
 
-public enum ModalAction: String, CaseIterable, Hashable, Sendable {
+public enum ModalAction: String, CaseIterable, Codable, Hashable, Sendable {
     case present, dismiss, tick
 }
 
 public enum ModalDestination: Hashable, Sendable { case modal }
+
+public struct ModalObservation: Sendable {
+    public let progress: UnitProgress?
+    public let route: ExclusiveRoute<ModalDestination>
+    public let canInteract: Bool
+    public let panel: Rect?
+}
 
 public enum ModalExample {
     public static func model() throws -> FiniteModel<ModalState, ModalAction> {
@@ -33,32 +39,53 @@ public enum ModalExample {
         ])
     }
 
-    // Laws describe allowed observable states; they do not inspect the reducer.
     public static let validity = Invariant<ModalState>(
         id: "modal.valid-state",
         requirement: "The modal never reaches the invalid state.",
         predicate: .not(.oneOf([.invalid]))
     )
 
-    public static func progress(_ state: ModalState) -> UnitProgress? {
-        switch state {
-        case .hidden, .opening: UnitProgress(0)
-        case .openingHalf, .closingHalf: UnitProgress(0.5)
-        case .visible, .closing: UnitProgress(1)
-        case .invalid: nil
-        }
+
+    public static let projections: ModalProjections = {
+        let halfway: ModalProjections.Boolean = .any([.read(.openingHalf), .read(.closingHalf)])
+        let open: ModalProjections.Boolean = .any([.read(.visible), .read(.closing)])
+        let progress: ModalProjections.Scalar = .select(halfway, then: .literal(0.5),
+                                                        otherwise: .select(open, then: .literal(1), otherwise: .literal(0)))
+        return try! ModalProjections(scalars: [
+            .init(.progress, progress),
+            .init(.x, .literal(20)),
+            .init(.y, .add(
+                .multiply(.subtract(.literal(1), .read(.progress)), .literal(400)),
+                .multiply(.read(.progress), .literal(200))
+            )),
+            .init(.width, .literal(280)),
+            .init(.height, .literal(240)),
+        ], booleans: [
+            .init(.hasPanel, .not(.read(.invalid))),
+            .init(.hasRoute, .not(.any([.read(.hidden), .read(.invalid)]))),
+            .init(.canInteract, .read(.visible)),
+        ])
+    }()
+
+
+    public static func observe(_ state: ModalState) -> ModalObservation {
+        try! observe(state, projections: projections)
     }
 
-    public static func route(_ state: ModalState) -> ExclusiveRoute<ModalDestination> {
-        ExclusiveRoute(state == .hidden || state == .invalid ? nil : .modal)
+    public static func observe(_ state: ModalState, projections: ModalProjections) throws -> ModalObservation {
+        let fields = try projections.observe(state)
+        let hasPanel = try fields.boolean(.hasPanel)
+        return try ModalObservation(
+            progress: hasPanel ? UnitProgress(fields.scalar(.progress)) : nil,
+            route: ExclusiveRoute(fields.boolean(.hasRoute) ? .modal : nil),
+            canInteract: fields.boolean(.canInteract),
+            panel: hasPanel ? Rect(x: fields.scalar(.x), y: fields.scalar(.y),
+                                   width: fields.scalar(.width), height: fields.scalar(.height)) : nil
+        )
     }
 
-    public static func canInteract(_ state: ModalState) -> Bool { state == .visible }
-
-    /// Fixed 320 x 640 example viewport, with a 280 x 240 panel.
-    public static func panel(_ state: ModalState) -> Rect? {
-        guard let progress = progress(state),
-              let y = LinearMotion.sample(from: 400, to: 200, at: progress) else { return nil }
-        return Rect(x: 20, y: y, width: 280, height: 240)
-    }
+    public static func progress(_ state: ModalState) -> UnitProgress? { observe(state).progress }
+    public static func route(_ state: ModalState) -> ExclusiveRoute<ModalDestination> { observe(state).route }
+    public static func canInteract(_ state: ModalState) -> Bool { observe(state).canInteract }
+    public static func panel(_ state: ModalState) -> Rect? { observe(state).panel }
 }

@@ -1,38 +1,55 @@
-# Starter validation
+# Validation record
 
-Local validation date: 2026-12-02 (Asia/Ho_Chi_Minh).
+Local validation used Apple Silicon macOS 27.0.1, Xcode 27.2 (27B52), Apple
+Swift 6.4.2 in Swift 6 language mode, the macOS 27.2 SDK, the iOS 27.2 Simulator
+runtime, Lean 4.19.0 and Z3 5.4.1. The package declares macOS 14 and iOS 17
+deployment minimums.
 
-Environment: Apple Silicon macOS, Apple Swift 6.4.2, Swift language mode 6,
-macOS SDK 27.2. Minimum declared deployment targets are macOS 14 / iOS 17;
-deployment declarations are not proof of a tested platform matrix.
-
-## Observed checks
+## Local verification
 
 | Check | Result |
 | --- | --- |
-| Root `swift test` | 8 XCTest cases passed; includes adapter replay and native NSHostingView smoke |
-| Tools `swift test` | 4 XCTest cases passed; includes mutant counterexample replay, initial failure and budget handling |
-| `vung check modal` | EXHAUSTIVE: 6 reachable states, 18 edges; modal.valid-state only |
-| CLI contract script | 10 cases passed, including Lean/Z3 UNSUPPORTED and invalid-command exits |
-| Production dependency / documentation link checks | Passed; 19 local links resolved, no production-to-tools dependency |
-| Native modal demo build | Passed after correcting StateObject initialization |
-| Git whitespace | Checked before commit |
+| `swift test` | 13 XCTest cases passed, including SwiftUI adapter and hosting, checkout response ordering, exact geometry, retargeting, and contrast tokens |
+| `swift test --package-path Tools` | 14 XCTest cases passed with both proof tools configured, including a rejected Lean axiom a satisfiable Z3 query without replay, and the process timeout |
+| `vung check modal --all` | Six EXHAUSTIVE model laws, 6 reachable states and 18 edges per law |
+| `vung check checkout --all` | Five EXHAUSTIVE model laws, 120 reachable states and 1,560 edges per law |
+| `python3 scripts/check_cli.py --with-proofs` | Passed canonical export, mutation replay, cached/fresh agreement, missing tools, proof artifacts, and trust checks |
+| Lean and Z3 | Both checked all modal and checkout laws and both exact primitive obligations under their recorded assumptions |
+| `swift build --package-path Examples/Modal/App` | Passed |
+| Production dependency and symbol inspection | Both Workbench binaries and the dependency graph exclude the verification modules |
+| `swift test --package-path Examples/Modal/App` | AppKit measured modal geometry at two viewport sizes with 0.5 pt tolerance |
+| Workbench macOS Xcode UI suite | 2 tests passed on My Mac |
+| Workbench iOS Xcode UI suite | 2 tests passed on iPhone 18 Pro Simulator with iOS 27.2 |
 
-Local builds use scratch directories under `/private/tmp/vung-*-build` to keep
-build artifacts out of the repository. The first restricted attempt could not
-write the compiler cache; rerunning with normal compiler-cache access succeeded.
-This was an environment access issue, not a source failure.
+The native UI runs verified the checkout's late-reply flow, the motion controls,
+and the design-system control size and disabled state. Logic and sampled
+geometry have separate executable tests. See [native conformance](NATIVE_CONFORMANCE.md)
+for scope.
 
-## Limits and planned work
+Local SwiftPM used a writable scratch and compiler cache and disabled SwiftPM's
+nested manifest sandbox inside the managed workspace. Xcode UI tests used the
+installed Simulator and macOS desktop session.
 
-The native smoke test hosts a Text view, not a measured modal UI. The actual demo
-is compile-checked only unless separately recorded. iOS Simulator and native
-geometry/input/accessibility tests have not run. Linux and macOS are configured
-in CI; remote execution is reported separately after an actual workflow run.
-See the repository's Actions tab for commit-specific results. Local success
-alone does not imply remote CI success.
+## Synthetic explorer benchmark
 
-Lean/Z3 are unsupported stubs. No theorem, numeric proof, continuous-time proof,
-incremental cache, general DSL or runtime correctness proof is included. The
-finite modal invariant is the only obligation checked by the CLI. The remaining
-capabilities are tracked in the implementation plan.
+One local debug run of `vung benchmark` on the same host. The benchmark repeats
+a small finite modal law with distinct identifiers. It measures only the
+checking and cache path after key construction.
+
+| Obligations | Cold with writes | Warm with integrity checks | Fresh |
+| --- | ---: | ---: | ---: |
+| 10 | 24 ms | 5 ms | 1 ms |
+| 100 | 136 ms | 43 ms | 19 ms |
+| 1,000 | 1,236 ms | 364 ms | 113 ms |
+
+For this small graph, disk access and digest verification cost more than
+recomputing the obligation.
+
+## Coverage limits
+
+The native matrix here covers one macOS host and one iPhone simulator. Physical
+iOS devices, VoiceOver focus, Dynamic Type sizes, orientation, safe-area
+variation and lifecycle interruption need their own observations. GitHub Actions
+is configured for macOS and portable Linux checks. This record lists the local
+execution only. Full Swift interpreter refinement and physical-time rendering
+remain explicit trust boundaries.

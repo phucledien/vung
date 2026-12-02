@@ -1,4 +1,4 @@
-# Execution semantics: finite-table-v0
+# Execution semantics
 
 ## Closed finite systems
 
@@ -32,27 +32,31 @@ identifier, human-readable requirement, and such a predicate. The meaning is
 `∀ s ∈ Reach(s0, step). predicate(s)`. Stable unique law identifiers are a caller
 policy today, not enforced by the type system.
 
-Laws cannot currently quantify over transitions, traces, numeric expressions,
-time or effects. Liveness (`eventually`) is unsupported. Do not encode an eventual
-property as an invariant and claim the same guarantee.
+The `finite-projections-v1` fragment adds scalar and Boolean fields and laws
+that quantify over reachable states, each outgoing action edge, or a fixed
+continuation from each reachable state. A state law reads the source. Edge and
+path laws can read both endpoints. A path law with two `tick` actions imposes a
+conditional response after those ticks. Unbounded time and effects are outside
+this semantics.
 
 ## Explorer
 
 Breadth-first search starts at s0, checks each visited state's invariant, and
-enumerates every declared action. Previously discovered states are deduplicated;
-this is sound only for state predicates over a Markov model, not arbitrary
-history-dependent properties. Domain order determines deterministic tie-breaking
+enumerates every declared action. Previously discovered states are deduplicated. Each edge and fixed path is
+checked from its source, so the check depends only on that state and the action
+sequence. Domain order determines deterministic tie-breaking
 for shortest counterexample traces. Initial-state violations have an empty trace.
 
 `EXHAUSTIVE` requires a closed reachable graph: every explored successor is
-already visited or is enqueued and subsequently checked. `BOUNDED` means all
-reachable states through maxDepth were checked and deeper states remain.
+already visited or is enqueued and subsequently checked. `BOUNDED` means cases whose witness fits within maxDepth were checked and
+deeper states, edges, or fixed continuations remain.
 `UNKNOWN` means the state budget prevented completion; partial observations must
 not be treated as bounded completion. Negative budgets produce `ERROR`.
 This implementation has no timeout or cancellation mechanism yet.
 
-An observed violation produces `REFUTED` with the shortest discovered trace;
-tests replay it via `Machine`. Missing transitions stutter and count as checked
+An observed violation produces `REFUTED` with the shortest discovered trace.
+The replay command verifies its identities and evaluates the violated law after
+executing the trace via `Machine`. Missing transitions stutter and count as checked
 edges. Unreachable declared states need not satisfy an invariant.
 
 ## Numbers, geometry, and motion

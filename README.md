@@ -3,13 +3,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/phucledien/vung/actions/workflows/ci.yml"><img src="https://github.com/phucledien/vung/actions/workflows/ci.yml/badge.svg?branch=main" alt="Starter checks on main" /></a>
+  <a href="https://github.com/phucledien/vung/actions/workflows/ci.yml"><img src="https://github.com/phucledien/vung/actions/workflows/ci.yml/badge.svg?branch=main" alt="Vung checks on main" /></a>
   <img src="https://img.shields.io/badge/Swift-6.0%2B-F05138?logo=swift&amp;logoColor=white" alt="Swift 6.0 or later" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-78C99C" alt="MIT license" /></a>
 </p>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> ·
+  <a href="#workbench">Workbench</a> ·
   <a href="#verification-walkthrough">Demo</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="PLAN.md">Roadmap</a> ·
@@ -19,7 +20,7 @@
 Vung, from Vietnamese **vững** (solid or steadfast), is an experimental,
 agent-native Swift verification framework for interactive applications. Write
 the laws independently, then verify and run the same executable model. The
-starter checks a finite modal invariant and drives a native SwiftUI demo.
+modal example checks six finite laws and drives a native SwiftUI demo.
 
 ## Verification walkthrough
 
@@ -74,8 +75,8 @@ position. The next tick advances progress to 1.0.
 
 </details>
 
-Logic uses exhaustive finite exploration. UI / Layout, Flow, and Motion use
-sampled model checks. [Regenerate the walkthrough](assets/README.md).
+The illustrated walkthrough records starter samples. The current CLI checks
+all six modal laws on the closed finite model. [Regenerate the walkthrough](assets/README.md).
 
 ## Quick start
 
@@ -87,11 +88,14 @@ git clone https://github.com/phucledien/vung.git
 cd vung
 swift test
 swift test --package-path Tools
-swift run --package-path Tools vung check modal
+swift run --package-path Tools vung check modal --all
 swift run --package-path Examples/Modal/App VungModalDemo
 ```
 
-The explorer returns a JSON report. Its key fields for the starter modal are:
+Use `--all` for the six law reports, `--law modal.reversal` for one law, or
+omit both options for the validity report. Each law report includes its scope,
+bounds, SHA-256 identities and provenance. For example, the validity report
+includes these fields.
 
 ```json
 {
@@ -103,10 +107,36 @@ The explorer returns a JSON report. Its key fields for the starter modal are:
 ```
 
 `EXHAUSTIVE` means the checker closed the reachable state graph and confirmed
-that the invariant holds under the reported assumptions. Native rendering,
-liveness and continuous time are outside that check's scope. A deliberately
-broken transition produces the counterexample `present → tick → dismiss`,
-which the test suite replays through the runtime.
+that the named law holds under the reported assumptions. This covers model
+states, action edges, and the fixed two-tick completion paths. Use canonical
+export to inspect the model or to check a candidate against the same laws.
+
+```sh
+swift run --package-path Tools vung export modal > modal.json
+swift run --package-path Tools vung check modal --all --model-file modal.json --replay-dir replays
+```
+
+For a refuted candidate, the report names a replay file. Run
+`swift run --package-path Tools vung replay replays/modal.valid-state.replay.json`
+to reproduce the violation through the runtime.
+
+## Workbench
+
+Open the Xcode project on macOS and run `VungWorkbench_macOS` on My Mac or
+`VungWorkbench_iOS` on an iPhone or iPad simulator.
+
+```sh
+open Examples/Workbench/App/VungWorkbench.xcodeproj
+swift run --package-path Tools vung check checkout --all
+```
+
+| Example | Try it |
+| --- | --- |
+| Checkout | Cancel a pending payment, retry, and deliver the old success while the new attempt is pending. |
+| Motion | Reverse a moving panel, then inspect exact panel coordinates at any supported fraction. |
+| Components | Edit a setting with the shared button and card styles. Disable editing to inspect the control state. |
+
+[Workbench guide](Examples/Workbench/README.md) · [Example laws and test cases](Examples/Workbench/SPEC.md)
 
 ## Architecture
 
@@ -115,23 +145,25 @@ which the test suite replays through the runtime.
 </p>
 
 The model defines **what can happen**. Independent laws define **what must
-hold**. The explorer and runtime share one typed transition table. The SwiftUI
-adapter observes runtime state. Development tools live in a separate Swift
+hold**. The explorer and runtime share a typed transition table and projection
+interpreter. The SwiftUI adapter observes runtime state. Development tools live in a separate Swift
 package, so production targets can ship without a solver.
 [Architecture details](ARCHITECTURE.md) · [Trust boundaries](docs/TRUST_BOUNDARIES.md)
 
 ### Adopt one product at a time
 
-| Product | Starter building block | Vung dependencies |
+| Product | Building block | Vung dependencies |
 | --- | --- | --- |
-| `VungLogic` | Inspectable finite-state predicates | Core |
-| `VungLayout` | Finite rectangles and containment | None |
+| `VungLogic` | Inspectable state, edge and fixed-action path laws | Core |
+| `VungLayout` | Finite and checked integral rectangles | None |
 | `VungFlow` | Zero-or-one destination | Core |
-| `VungMotion` | Validated progress and sampled linear interpolation | None |
+| `VungMotion` | Reversible segments, progress, and exact fixed-denominator interpolation | None |
+| `VungConcurrency` | Single active request with generation-checked replies | None |
+| `VungDesign` | Spacing, interaction targets and sRGB contrast calculations | None |
+| `VungSwiftUI` | Observable model store and reusable controls | Core, Runtime, Design |
+| `Vung` | All production modules and checked motion/layout composition | Core, Layout, Motion |
 
-The package also exports `VungCore`, `VungRuntime`, `VungSwiftUI`, and the
-example-only `VungModalExample`. Select products in your application's
-`Package.swift` target dependencies:
+Select products in your application's `Package.swift` target dependencies.
 
 ```swift
 .product(name: "VungLogic", package: "vung"),
@@ -145,28 +177,30 @@ example-only `VungModalExample`. Select products in your application's
 | `EXHAUSTIVE` | The supported invariant holds on a closed, declared finite graph. |
 | `BOUNDED` | The property held through the named bound. |
 | `TESTED` | Named samples or observations passed. |
-| `REFUTED` | A concrete violation was found. |
-| `PROVED` | An obligation was discharged by a named proof or solver trust basis. Reserved for future backends. |
+| `REFUTED` | A concrete violation was replayed. |
+| `PROVED` | An obligation was discharged by a named proof or solver trust basis. |
 
-Current native evidence covers adapter replay and a hosting smoke test. Layout
-and motion projections are Swift functions with finite sample tests. The
-interpreter remains part of the trusted base. See the [proof policy](docs/PROOF_POLICY.md)
+Native evidence includes macOS geometry measurements of the demo view. Native
+observations retain TESTED status. The interpreter remains part of the trusted
+base, and the model uses manual ticks and discrete progress samples. See the [proof policy](docs/PROOF_POLICY.md)
 for inconclusive outcomes and acceptance rules.
 
-<details>
-<summary>Backend availability and future commands</summary>
+### Proofs and incremental checks
+
+Place Z3 and Lean 4.19.0 on PATH or use `VUNG_Z3` and `VUNG_LEAN` to set
+their absolute executable paths. Missing tools produce UNSUPPORTED.
 
 ```sh
-swift run --package-path Tools vung check modal --backend lean
-swift run --package-path Tools vung check modal --backend z3
+swift run --package-path Tools vung check modal --all --backend lean
+swift run --package-path Tools vung prove primitives --backend z3
+swift run --package-path Tools vung check checkout --all --changed
+swift run --package-path Tools vung audit checkout
 ```
 
-Both report `UNSUPPORTED` and exit 2. The current CLI supports `check modal`.
-Commands such as `prove`, `audit`, `replay`, and `check --changed` are on the
-roadmap, along with continuous motion proofs, symbolic projections and
-incremental caching. APIs are experimental and subject to change.
-
-</details>
+Proof reports name the solver or kernel, the emitted source, and the applicable
+assumptions. Exact-real primitive proofs describe the declared mathematical
+model. AppKit and Simulator results use TESTED evidence. See the
+[proof policy](docs/PROOF_POLICY.md) and [cache design](docs/CACHING_AND_COMPOSITION.md).
 
 ## Documentation
 
@@ -187,10 +221,11 @@ Sources/           Production products and SwiftUI adapter
 Tests/             Runtime, projection, adapter and hosting checks
 Tools/             Explorer, JSON CLI and backend targets
 Examples/Modal/    Shared model, specification and native demo
+Examples/Workbench/ iOS and macOS app with checkout, motion and components
 docs/              Semantics, trust boundaries and working policies
 assets/            README artwork, animation and trace
 scripts/           Checks and asset generation
-.github/workflows/ macOS and Linux starter checks
+.github/workflows/ macOS, iOS build and Linux checks
 ```
 
 </details>
