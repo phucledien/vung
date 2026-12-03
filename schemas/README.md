@@ -1,7 +1,7 @@
 # Evidence interchange
 
-The v0.1 handover defines two JSON Schema draft 2020-12 documents for exchanging
-finite-suite results and event traces. [Report schema](report.schema.json) ·
+Two JSON Schema draft 2020-12 documents describe a portable form of the legacy
+finite-suite results and event traces. They go away with the finite table. [Report schema](report.schema.json) ·
 [Trace schema](trace.schema.json)
 
 ## Write a suite report
@@ -19,7 +19,7 @@ file in place. Consumers should check the process result and the expected model
 digest for each run. A completed check also emits Vung's native JSON to stdout.
 [CLI exit policy](../docs/PROOF_POLICY.md)
 
-Read the result's status **together with its evidence and scope**. The handover
+Read the result's status **together with its evidence and scope**. This format
 uses `PROVEN` for several evidence kinds.
 
 | Native status | v0.1 status | Evidence and scope |

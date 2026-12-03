@@ -95,7 +95,7 @@ rejects unsupported versions, out-of-domain reads and nonfinite values.
 SHA-256 identifies the model, law and assumptions independently. Replay
 recomputes all three and checks the witness through the Swift runtime.
 
-The optional handover report and trace use the v0.1 interchange schemas. The
+The optional `--report` file and its trace use the v0.1 interchange schemas. The
 trace identifies its canonical model sidecar by digest. See the
 [interchange contract](../schemas/README.md) for field mappings and replay.
 

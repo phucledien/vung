@@ -280,8 +280,7 @@ The repository is moving from an older format to the one shown above.
 | Executed by the example apps | Not yet. | Yes. |
 | Cache, `--report`, `audit` | Not yet. | Yes. |
 
-Moving the apps over and deleting the table are the next steps. Write new models in the guarded format only. [Implementation plan](PLAN.md) · [How this differs from the original design](docs/HANDOVER.md)
-
+Moving the apps over and deleting the table are the next steps. Write new models in the guarded format only. [Implementation plan](PLAN.md)
 ### What Lean and Z3 check today
 
 `--backend lean` and `--backend z3` report `UNSUPPORTED` for guarded models.
@@ -330,4 +329,4 @@ python3 scripts/check_cli.py
 python3 scripts/check_structure.py
 ```
 
-The package declares macOS 14 and iOS 17 as minimums. What was actually run, and on which machines, is in the [validation record](docs/VALIDATION.md). [Implementation plan](PLAN.md) · [Architecture](ARCHITECTURE.md) · [Contributor workflow](docs/AGENT_WORKFLOW.md) · [Original design](docs/handover/01-architecture.md) · [Benchmarks](benchmarks/README.md) · [MIT license](LICENSE)
+The package declares macOS 14 and iOS 17 as minimums. What was actually run, and on which machines, is in the [validation record](docs/VALIDATION.md). [Implementation plan](PLAN.md) · [Architecture](ARCHITECTURE.md) · [Contributor workflow](docs/AGENT_WORKFLOW.md) · [Benchmarks](benchmarks/README.md) · [MIT license](LICENSE)

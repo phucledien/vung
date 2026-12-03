@@ -40,7 +40,7 @@ network or credentials.
 
 ## Pending payment recovery
 
-Handover requirement C6 asks whether every reachable pending payment has some
+The requirement asks whether every reachable pending payment has some
 finite sequence of modeled events leading to retry or completion. In the guarded
 suite this is the `canReach` law `checkout.recover`, exercised by 12 reachable
 pending states. For the legacy table the separate
