@@ -1,8 +1,36 @@
 # vung CLI
 
-Check an example's independent laws, reproduce a counterexample, or inspect an external backend's evidence. Run the commands from the repository root with Swift 6. The finite explorer runs locally without an external proof tool.
+Check an example's independent laws, reproduce a counterexample, or inspect an external backend's evidence. Run the commands from the repository root with Swift 6. The explorer runs locally without an external proof tool.
 
-## Check a suite
+## Check the guarded checkout
+
+```sh
+swift run --package-path Tools vung check checkout-guarded --all
+swift run --package-path Tools vung check checkout-guarded --law checkout.stale-reply
+swift run --package-path Tools vung check checkout-guarded --max-depth 1
+swift run --package-path Tools vung export checkout-guarded > checkout.json
+```
+
+`checkout-guarded` is the `guarded-v1` suite. The default check selects its first law and `--all` selects all six. Each JSON report includes status, scope, semantics, the model, law and assumption digests, bounds, visited states, accepted transitions, blocked events and activations. The baseline reports `EXHAUSTIVE` with 120 states, 294 accepted transitions and 1,266 blocked events. The third command truncates the search and reports `BOUNDED` with exit 2. `--max-states N` sets the state budget; running out reports `UNKNOWN`. The defaults are depth 32 and 10,000 states.
+
+To check a candidate, edit the exported JSON and pass it with `--model-file`. The file must keep the model ID and the canonical encoding: compact JSON with sorted keys. Add `--replay-dir DIR` to write `<law>.replay.json` for a refuted law, then run `vung replay DIR/<law>.replay.json`. Replay rechecks the digests, requires the law to be one the suite declares, and runs the events through `ModelRuntime`. [Walkthrough](../../../README.md#3-break-the-model-and-replay-the-counterexample) · [Format](../../../docs/IR.md)
+
+This suite supports fresh explorer checks only. `--backend lean` and `--backend z3` report `UNSUPPORTED` with exit 2. `--changed`, `--report` and `vung audit checkout-guarded` are rejected with exit 2.
+
+The sections below cover the legacy finite suites `modal` and `checkout`.
+
+## Check any guarded model
+
+`check-model` reads a model and an array of laws from JSON files, so it works on models that are not built into the tool. Encode a `ModelSpec` and a `[Law]` with `JSONEncoder` to produce them. The files do not need to be in canonical form.
+
+```sh
+swift run --package-path Tools vung check-model MODEL.json LAWS.json --all --replay-dir replays
+swift run --package-path Tools vung replay replays/LAW_ID.replay.json --laws LAWS.json
+```
+
+It accepts `--all`, `--law`, `--max-depth`, `--max-states` and `--replay-dir`. Replay needs `--laws` so that a trace cannot bring its own requirement. [Complete example](../../../README.md#quick-start)
+
+## Check a legacy suite
 
 ```sh
 swift run --package-path Tools vung check modal --all
@@ -33,7 +61,7 @@ swift run --package-path Tools vung audit checkout
 swift run --package-path Tools vung prove primitives --backend z3
 ```
 
-`--changed` reuses matching complete finite explorer results. `audit` recomputes selected laws and compares available cached counts and statuses. `--fresh` bypasses the local evidence cache. For external backends use `--artifact-dir` to choose the generated-source directory. [Cache design](../../../docs/CACHING_AND_COMPOSITION.md) · [Lean setup](../VungLean/README.md) · [Z3 setup](../VungSMT/README.md)
+For the legacy suites, a Lean or Z3 check reports `PROVED` when the backend accepts a closure certificate whose per-row law values were computed by the Swift explorer. It is not a proof of the law. `--changed` reuses matching complete finite explorer results. `audit` recomputes selected laws and compares available cached counts and statuses. `--fresh` bypasses the local evidence cache. For external backends use `--artifact-dir` to choose the generated-source directory. [Cache design](../../../docs/CACHING_AND_COMPOSITION.md) · [Lean setup](../VungLean/README.md) · [Z3 setup](../VungSMT/README.md)
 
 ## Benchmark
 

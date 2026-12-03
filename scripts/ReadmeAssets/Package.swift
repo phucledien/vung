@@ -10,6 +10,8 @@ let package = Package(
     ],
     targets: [.executableTarget(name: "VungReadmeAssets", dependencies: [
         .product(name: "VungCore", package: "Vung"),
+        .product(name: "VungIR", package: "Vung"),
+        .product(name: "VungLaws", package: "Vung"),
         .product(name: "VungLayout", package: "Vung"),
         .product(name: "VungModalExample", package: "Vung"),
         .product(name: "VungRuntime", package: "Vung"),

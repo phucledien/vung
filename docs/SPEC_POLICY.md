@@ -22,7 +22,7 @@ Each feature specification should record:
 - Desired evidence class, backend capability and exact acceptance gate.
 - Author/owner review and change history when meaning changes.
 
-The modal's [SPEC.md](../Examples/Modal/SPEC.md) is the first record. Stage 0's
+The modal's [SPEC.md](../Examples/Modal/SPEC.md) is the first record. Its
 validity invariant is intentionally small; it is not the full modal contract.
 
 ## Spec lock and changes
@@ -46,5 +46,6 @@ because the intended feature never happens. Mutation tests should demonstrate
 that each law detects the kind of bug it claims to prevent.
 
 The starter checks an actual open/close/reversal trace in addition to excluding
-invalid states. General assumption satisfiability, reachability requirements and
-vacuity analysis remain planned.
+invalid states. The `guarded-v1` explorer reports a law that nothing exercises
+as UNKNOWN. General assumption satisfiability and reachability requirements
+remain planned.

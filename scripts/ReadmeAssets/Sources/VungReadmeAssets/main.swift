@@ -264,6 +264,11 @@ func motion(_ evidence: DemoEvidence) {
     return image
 }
 
+if CommandLine.arguments.dropFirst().first == "quick-start" {
+    try renderQuickStart(Array(CommandLine.arguments.dropFirst(2)))
+    exit(0)
+}
+
 let output = URL(fileURLWithPath: CommandLine.arguments.dropFirst().first ?? "assets")
 let evidence = try DemoEvidence()
 try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)

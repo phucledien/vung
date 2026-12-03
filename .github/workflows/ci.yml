@@ -49,6 +49,12 @@ jobs:
         run: swift run --package-path Tools vung check modal --all
       - name: Checkout verification
         run: swift run --package-path Tools vung check checkout --all
+      - name: Guarded checkout verification
+        run: swift run --package-path Tools vung check checkout-guarded --all
+      - name: README quick start
+        run: |
+          swift run --package-path Examples/QuickStart
+          swift run --package-path Tools vung check-model login.model.json login.laws.json --all
   proofs:
     runs-on: ubuntu-24.04
     container: swift:6.0

@@ -16,6 +16,8 @@ No database operations are needed for the current project.
 - Specification changes must be explicit, with a reason and owner review; agents
   may propose them but cannot silently approve their own semantic weakening.
 - Keep application transitions in executable IR. No duplicate SwiftUI reducer.
+- Write new models and laws in VungIR and VungLaws (`guarded-v1`). Nothing new
+  goes on FiniteModel, FiniteLaw or FiniteProjections; they are pending removal.
 - Preserve independent Logic/Layout/Flow/Motion product selection. Production
   dependencies must never reach Tools, Lean, Z3, proof search or process execution.
 - Unsupported, timeout, unknown, missing or stale evidence must remain visible.
@@ -30,6 +32,7 @@ No database operations are needed for the current project.
 swift test
 swift test --package-path Tools
 swift run --package-path Tools vung check modal
+swift run --package-path Tools vung check checkout-guarded --all
 swift build --package-path Examples/Modal/App
 python3 scripts/check_structure.py
 ```
