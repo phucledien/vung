@@ -18,6 +18,7 @@ Branch `feat/guarded-ir`. Apple Silicon, macOS 27.0, Apple Swift 6.4 (swiftlang-
 | Mutation: remove the guard of `add` | A definedness violation after four `add` events, reported as `REFUTED` for every law. |
 | `swift build` and `swift test` with `--package-path Examples/Modal/App` | Built. The AppKit geometry test passed (1 test). This example still runs the legacy table. |
 | `xcodebuild … -scheme VungWorkbench_macOS -destination generic/platform=macOS CODE_SIGNING_ALLOWED=NO build` | Build succeeded. No UI test was run. |
+| `swift run --package-path Examples/QuickStart`, then `vung check-model login.model.json login.laws.json --all` | Three laws `EXHAUSTIVE`: 8 reachable states, 9 accepted transitions, 15 blocked events. With the `failures` update deleted from the `lock` rule, `login.lockout` is `REFUTED` by a six-event trace that replays with `vung replay … --laws`. The quick start GIF is rendered from these results. |
 | `vung check checkout-guarded --backend lean` and `--backend z3` | `UNSUPPORTED`, exit 2. No lowering exists for `guarded-v1`. |
 
 The legacy explorer counts 1,560 edges for the same 120 states because an unlisted state and action pair stutters and is counted. The guarded explorer does not count a blocked event as an edge. This is a difference in semantics, not in behavior.

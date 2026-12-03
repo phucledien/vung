@@ -2,6 +2,7 @@ import Foundation
 import VungCore
 import VungExplorer
 import VungIR
+import VungLaws
 import VungLean
 import VungLogic
 import VungModalExample
@@ -162,9 +163,11 @@ func run(_ arguments: [String]) throws -> Int32 {
                          [--changed | --fresh] [--cache-dir PATH] [--report PATH]
                vung check checkout-guarded [--all | --law ID] [--max-depth N] [--max-states N]
                          [--model-file PATH] [--replay-dir PATH]
+               vung check-model MODEL.json LAWS.json [--all | --law ID] [--max-depth N] [--max-states N]
+                         [--replay-dir PATH]
                vung export modal|checkout|checkout-guarded
                vung recover checkout [--model-file PATH] [--max-states N]
-               vung replay PATH
+               vung replay PATH [--laws LAWS.json]
                vung prove primitives --backend lean|z3 [--law ID]
                vung audit modal|checkout [--backend explorer|lean|z3]
                vung benchmark
@@ -176,6 +179,14 @@ func run(_ arguments: [String]) throws -> Int32 {
         return 0
     }
     guard arguments.count >= 2 else { throw UsageError("Unsupported command. Run vung --help.") }
+    if arguments[0] == "check-model" {
+        guard arguments.count >= 3 else { throw UsageError("Usage: vung check-model MODEL.json LAWS.json [options].") }
+        return try checkModelFiles(model: arguments[1], laws: arguments[2], CheckOptions(arguments.dropFirst(3)))
+    }
+    if arguments[0] == "replay", arguments.count == 4, arguments[2] == "--laws" {
+        let laws = try JSONDecoder().decode([Law].self, from: Data(contentsOf: URL(fileURLWithPath: arguments[3])))
+        return try replayGuarded(Data(contentsOf: URL(fileURLWithPath: arguments[1])), laws: laws)
+    }
     switch (arguments[0], arguments[1]) {
     case ("recover", "checkout"):
         return try recoverCheckout(arguments.dropFirst(2))

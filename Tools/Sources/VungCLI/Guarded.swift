@@ -55,6 +55,24 @@ func checkGuarded(_ options: CheckOptions, baseline: ModelSpec, laws: [Law]) thr
         try CanonicalIR.decode(ModelSpec.self, from: Data(contentsOf: URL(fileURLWithPath: location)))
     } ?? baseline
     guard spec.id == baseline.id else { throw UsageError("The model file describes \(spec.id), not \(baseline.id).") }
+    return try checkGuarded(options, spec: spec, laws: laws)
+}
+
+/// Checks any guarded-v1 model against a list of laws, both read from JSON files.
+/// Unlike --model-file, the files need not be in canonical form; digests use the canonical re-encoding.
+func checkModelFiles(model modelPath: String, laws lawsPath: String, _ options: CheckOptions) throws -> Int32 {
+    guard !options.changed, !options.audit, options.reportPath == nil, options.modelFile == nil else {
+        throw UsageError("check-model supports --all, --law, --max-depth, --max-states and --replay-dir.")
+    }
+    let spec = try JSONDecoder().decode(ModelSpec.self, from: Data(contentsOf: URL(fileURLWithPath: modelPath)))
+    let laws = try JSONDecoder().decode([Law].self, from: Data(contentsOf: URL(fileURLWithPath: lawsPath)))
+    guard !laws.isEmpty, Set(laws.map(\.id)).count == laws.count else {
+        throw UsageError("The laws file must hold a nonempty array of laws with unique IDs.")
+    }
+    return try checkGuarded(options, spec: spec, laws: laws)
+}
+
+private func checkGuarded(_ options: CheckOptions, spec: ModelSpec, laws: [Law]) throws -> Int32 {
     let model = try Model(spec)
     let selected = options.lawID.map { id in laws.filter { $0.id == id } } ?? (options.all ? laws : Array(laws.prefix(1)))
     guard !selected.isEmpty else { throw UsageError("Unknown law: \(options.lawID ?? "").") }

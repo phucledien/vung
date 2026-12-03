@@ -1,4 +1,7 @@
 .build/
+/login.model.json
+/login.laws.json
+/replays/
 .swiftpm/
 .DS_Store
 *.xcuserstate

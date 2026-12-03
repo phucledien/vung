@@ -317,6 +317,16 @@ with TemporaryDirectory() as directory:
     witness["events"] = witness["events"][:-1]
     (folder / "short.json").write_bytes(canonical(witness) + b"\n")
     run(["replay", str(folder / "short.json")], 2)
+    # The same check through files, for a model the tool does not know. Pretty-printed input is accepted.
+    original = json.loads((folder / refuted["replayFile"]).read_bytes())
+    (folder / "laws.json").write_text(json.dumps([original["law"]], indent=2))
+    (folder / "pretty.json").write_text(json.dumps(guarded_model, indent=2))
+    by_file = json.loads(run(["check-model", str(folder / "pretty.json"), str(folder / "laws.json"), "--all",
+                              "--replay-dir", str(folder / "files")], 1).stdout)
+    assert [law["status"] for law in by_file] == ["REFUTED"] and by_file[0]["identity"] == refuted["identity"]
+    run(["replay", str(folder / "files" / by_file[0]["replayFile"]), "--laws", str(folder / "laws.json")], 0)
+    (folder / "none.json").write_text("[]")
+    run(["check-model", str(folder / "pretty.json"), str(folder / "none.json"), "--all"], 2)
     reply["guard"] = {"op": "pow", "args": []}
     (folder / "opcode.json").write_bytes(canonical(guarded_model) + b"\n")
     run(["check", "checkout-guarded", "--model-file", str(folder / "opcode.json")], 2)

@@ -19,6 +19,17 @@ This suite supports fresh explorer checks only. `--backend lean` and `--backend 
 
 The sections below cover the legacy finite suites `modal` and `checkout`.
 
+## Check any guarded model
+
+`check-model` reads a model and an array of laws from JSON files, so it works on models that are not built into the tool. Encode a `ModelSpec` and a `[Law]` with `JSONEncoder` to produce them. The files do not need to be in canonical form.
+
+```sh
+swift run --package-path Tools vung check-model MODEL.json LAWS.json --all --replay-dir replays
+swift run --package-path Tools vung replay replays/LAW_ID.replay.json --laws LAWS.json
+```
+
+It accepts `--all`, `--law`, `--max-depth`, `--max-states` and `--replay-dir`. Replay needs `--laws` so that a trace cannot bring its own requirement. [Complete example](../../../README.md#quick-start)
+
 ## Check a legacy suite
 
 ```sh

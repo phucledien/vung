@@ -3,6 +3,7 @@
 - `logo.svg`: original V/check monogram, editable vector.
 - `hero.svg`: wordmark and project introduction.
 - `architecture.svg`: shared-model architecture with optional proof backends and separate native tests.
+- `quick-start.gif`: the quick start in three scenes, drawn from explorer results for the QuickStart example.
 - `modal-demo.gif`: the verification walkthrough for Logic, UI / Layout, Flow, and Motion.
 - `modal-demo-preview.png`: the static overview frame.
 - `example-logic.png`: the original dismiss path and the injected edge to an invalid state.
@@ -21,6 +22,13 @@ Regenerate the GIF, static examples, and evidence on macOS using Swift and syste
 
 ```sh
 swift run --package-path scripts/ReadmeAssets VungReadmeAssets assets
+```
+
+Regenerate the quick start GIF from the example's own output:
+
+```sh
+swift run --package-path Examples/QuickStart
+swift run --package-path scripts/ReadmeAssets VungReadmeAssets quick-start login.model.json login.laws.json assets
 ```
 
 The renderer uses `VungModalExample`, `VungRuntime`, and the development-only
