@@ -50,7 +50,7 @@ One rule from the exported checkout, exactly as printed:
 A law encodes as `id`, `requirement`, `scope` (`invariant`, `prePost` or `canReach`), `predicate`, `assumptions`, and, when present, `event` and `target`. The checkout's stale-reply law inside a replay file:
 
 ```json
-{"assumptions":[],"event":"reply","id":"checkout.stale-reply","predicate":{"args":[{"state":"active"},{"args":[{"param":"generation"},{"state":"generation"}],"op":"eq"}],"op":"and"},"requirement":"Only a reply to the live attempt may change the order.","scope":"prePost"}
+{"assumptions":["At most three items and two payment attempts per order","Events are dispatched one at a time and each step is atomic","Every payment reply is an explicit event carrying the generation of its attempt"],"event":"reply","id":"checkout.stale-reply","predicate":{"args":[{"state":"active"},{"args":[{"param":"generation"},{"state":"generation"}],"op":"eq"}],"op":"and"},"requirement":"Only a reply to the live attempt may change the order.","scope":"prePost"}
 ```
 
 ### Canonical form and identity

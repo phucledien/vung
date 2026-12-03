@@ -71,19 +71,26 @@ public enum GuardedCheckout {
 
     public static func model() throws -> Model { try Model(spec) }
 
+    /// The bounds and environment every result below depends on.
+    public static let assumptions = [
+        "At most three items and two payment attempts per order",
+        "Events are dispatched one at a time and each step is atomic",
+        "Every payment reply is an explicit event carrying the generation of its attempt",
+    ]
+
     /// The Workbench contract. These read fields only and are written apart from the transitions above.
     public static let laws: [Law] = [
         .invariant("checkout.quantity", "Quantity stays within the cart limit.",
-                   0 <= quantity && quantity <= 3),
+                   0 <= quantity && quantity <= 3, assumptions: assumptions),
         .invariant("checkout.active-request", "Only submission has a live request.",
-                   (route .== .tag("submitting")) .== active),
+                   (route .== .tag("submitting")) .== active, assumptions: assumptions),
         .invariant("checkout.single-receipt", "Completion records exactly one receipt.",
-                   .state("receipts") .== .ifThenElse(route .== .tag("complete"), 1, 0)),
+                   .state("receipts") .== .ifThenElse(route .== .tag("complete"), 1, 0), assumptions: assumptions),
         .invariant("checkout.nonempty-order", "Delivery and payment require a nonempty cart.",
-                   at("catalog", "cart") || quantity > 0),
+                   at("catalog", "cart") || quantity > 0, assumptions: assumptions),
         .prePost("checkout.stale-reply", "Only a reply to the live attempt may change the order.", on: "reply",
-                 active && (.param("generation") .== generation)),
+                 active && (.param("generation") .== generation), assumptions: assumptions),
         .canReach("checkout.recover", "Every reachable pending payment has a path to retry or completion.",
-                  from: route .== .tag("submitting"), to: at("retry", "complete")),
+                  from: route .== .tag("submitting"), to: at("retry", "complete"), assumptions: assumptions),
     ]
 }

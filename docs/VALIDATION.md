@@ -2,26 +2,29 @@
 
 ## Guarded IR run · 2026-12-03
 
-Branch `feat/guarded-ir` at commit `4e8a3de`. Apple Silicon, macOS 27.0, Apple Swift 6.4 (swiftlang-6.4.0.34.1), debug build. Lean and Z3 were not installed on this machine, so no proof backend ran in this record.
+Branch `feat/guarded-ir`. Apple Silicon, macOS 27.0, Apple Swift 6.4 (swiftlang-6.4.0.34.1), debug build. Lean and Z3 were not installed on this machine, so no proof backend ran in this record.
 
 | Command or observation | Result |
 | --- | --- |
 | `swift test` | 22 tests passed. |
-| `swift test --package-path Tools` | 25 tests, 0 failures, 2 skipped. The skipped tests need Lean and Z3. |
+| `swift test --package-path Tools` | 26 tests, 0 failures, 2 skipped. The skipped tests need Lean and Z3. |
 | `python3 scripts/check_cli.py` | Passed, without `--with-proofs`. |
 | `python3 scripts/check_structure.py` | Passed. 22 package guides reachable and local links resolved. |
 | `vung check checkout-guarded --all` | Six laws `EXHAUSTIVE`. 120 reachable states, 294 accepted transitions and 1,266 blocked events per law (120 states × 13 admissible events). Activations: 120 for each invariant, 24 for `checkout.stale-reply`, 12 for `checkout.recover`. |
-| Differential test against the legacy table | The guarded model reaches exactly the same 120 states as the finite checkout table. [Test](../Tools/Tests/VungToolsTests/GuardedCheckoutTests.swift) |
+| Differential test against the legacy table | The guarded model reaches exactly the same 120 states as the finite checkout table. Edge by edge, each of the 1,560 state and action pairs of the table lands on the same state as the matching guarded event: 294 are accepted and the other 1,266 are blocked where the table stutters. [Test](../Tools/Tests/VungToolsTests/GuardedCheckoutTests.swift) |
 | Mutation: drop the generation check from `reply-success` | `REFUTED` by `checkout.stale-reply` with the trace `add`, `openCart`, `forward`, `forward`, `submit`, `reply(generation 2)`. The witness replays through `ModelRuntime`. |
 | Mutation: drop `quantity > 0` from `cart-forward` | `REFUTED` by `checkout.nonempty-order` with the trace `openCart`, `forward`. |
+| Mutation: widen `quantity` to 0–5 and drop the limit from `add` | `REFUTED` by `checkout.quantity` itself after four `add` events. With the declared 0–3 sort the range trap fires first. |
 | Mutation: remove the guard of `add` | A definedness violation after four `add` events, reported as `REFUTED` for every law. |
+| `swift build` and `swift test` with `--package-path Examples/Modal/App` | Built. The AppKit geometry test passed (1 test). This example still runs the legacy table. |
+| `xcodebuild … -scheme VungWorkbench_macOS -destination generic/platform=macOS CODE_SIGNING_ALLOWED=NO build` | Build succeeded. No UI test was run. |
 | `vung check checkout-guarded --backend lean` and `--backend z3` | `UNSUPPORTED`, exit 2. No lowering exists for `guarded-v1`. |
 
 The legacy explorer counts 1,560 edges for the same 120 states because an unlisted state and action pair stutters and is counted. The guarded explorer does not count a blocked event as an edge. This is a difference in semantics, not in behavior.
 
 `checkout.stale-reply` was restated for the guarded semantics: "Only a reply to the live attempt may change the order." The legacy wording was "A stale reply leaves the order unchanged." The new law is at least as strong: a blocked event changes nothing by construction, and an accepted stale reply is forbidden even if it changed nothing. The restatement awaits owner review.
 
-Not run in this record: Lean and Z3 (including `check_cli.py --with-proofs` and `vung prove primitives`), the Workbench Xcode UI tests, the `Examples/Modal/App` tests, Linux, and CI on this branch.
+Not run in this record: Lean and Z3 (including `check_cli.py --with-proofs` and `vung prove primitives`), the Workbench Xcode UI tests on macOS and iOS, the iOS Workbench build, Linux, and CI on this branch. CI uses the `swift:6.0` image and `macos-15`, older than the local Swift 6.4, so the new code has not been compiled there yet.
 
 The Workbench app and the modal still execute the legacy finite table. The guarded checkout is checked but no app runs it yet. The modal has not been ported.
 

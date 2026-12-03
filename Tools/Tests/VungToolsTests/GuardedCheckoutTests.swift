@@ -19,6 +19,7 @@ final class GuardedCheckoutTests: XCTestCase {
     func testEveryLawClosesTheReachableGraph() throws {
         let model = try GuardedCheckout.model()
         XCTAssertEqual(GuardedCheckout.laws.count, 6)
+        XCTAssertTrue(GuardedCheckout.laws.allSatisfy { $0.assumptions == GuardedCheckout.assumptions })
         for law in GuardedCheckout.laws {
             let result = try ModelExplorer.check(model, law: law)
             XCTAssertEqual(result.status, .exhaustive, law.id)
@@ -42,6 +43,45 @@ final class GuardedCheckoutTests: XCTestCase {
         })
         XCTAssertEqual(guarded.count, 120)
         XCTAssertEqual(fromGuarded, fromTable)
+    }
+
+    /// Edge by edge: every table action from every state lands where the guarded event lands.
+    /// A blocked event must correspond to a table entry that leaves the state unchanged.
+    func testEveryTransitionMatchesTheFiniteTable() throws {
+        let table = try Checkout.model()
+        let guarded = try GuardedCheckout.model()
+        func translate(_ state: CheckoutState) -> ModelState {
+            ModelState(["route": .tag(state.route.rawValue), "quantity": .int(Int64(state.quantity)),
+                        "delivery": .tag(state.delivery.rawValue), "generation": .int(Int64(state.request.generation)),
+                        "active": .bool(state.request.active != nil), "receipts": .int(Int64(state.receipts))])
+        }
+        func translate(_ action: CheckoutAction) -> Event {
+            switch action {
+            case .standard, .express: Event("chooseDelivery", ["option": .tag(action.rawValue)])
+            case .successFirst: Event("reply", ["generation": 1, "succeeded": true])
+            case .successSecond: Event("reply", ["generation": 2, "succeeded": true])
+            case .failureFirst: Event("reply", ["generation": 1, "succeeded": false])
+            case .failureSecond: Event("reply", ["generation": 2, "succeeded": false])
+            default: Event(action.rawValue)
+            }
+        }
+        XCTAssertEqual(Set(table.actions.map(translate)), Set(try guarded.admissibleEvents()))
+        var accepted = 0
+        for state in table.states {
+            for action in table.actions {
+                let expected = translate(try table.step(from: state, action: action))
+                switch guarded.dispatch(translate(action), in: translate(state)) {
+                case .accepted(let step):
+                    accepted += 1
+                    XCTAssertEqual(step.state, expected, "\(state) \(action)")
+                case .blocked:
+                    XCTAssertEqual(translate(state), expected, "\(state) \(action)")
+                case let other:
+                    XCTFail("\(state) \(action): \(other)")
+                }
+            }
+        }
+        XCTAssertEqual(accepted, 294)
     }
 
     func testAcceptingAStaleReplyIsRefutedAndReplays() throws {
@@ -72,6 +112,15 @@ final class GuardedCheckoutTests: XCTestCase {
         let nonempty = try ModelExplorer.check(emptyOrder, law: law("checkout.nonempty-order"))
         XCTAssertEqual(nonempty.status, .refuted)
         XCTAssertEqual(nonempty.counterexample, [Event("openCart"), Event("forward")])
+
+        // Widen the sort so the law, not a range trap, is what catches an unbounded cart.
+        var oversized = GuardedCheckout.spec
+        oversized.state[oversized.state.firstIndex { $0.id == "quantity" }!].sort = .int(min: 0, max: 5)
+        oversized.transitions[oversized.transitions.firstIndex { $0.id == "add" }!].guard = .state("route") .== .tag("catalog")
+        let quantity = try ModelExplorer.check(Model(oversized), law: law("checkout.quantity"))
+        XCTAssertEqual(quantity.status, .refuted)
+        XCTAssertEqual(quantity.reason, "Reachable state violates the invariant.")
+        XCTAssertEqual(quantity.counterexample, Array(repeating: Event("add"), count: 4))
 
         let keepsRequest = try mutated("cancel") { $0.updates.removeAll { $0.target == "active" } }
         XCTAssertEqual(try ModelExplorer.check(keepsRequest, law: law("checkout.active-request")).status, .refuted)
