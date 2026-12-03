@@ -22,7 +22,7 @@ The agent stays free where mistakes are cheap: networking, styling, logging. Beh
 
 - **Model.** State, events and rules, written as data by the agent.
 - **Laws.** What must always hold, written apart from the model and approved by you.
-- **One representation.** The checker and the app read the same model, so what was checked is what runs. Checking tools never link into the app.
+- **One representation.** The checker and the app read the same model, so what was checked is what runs. [Running a model in an app](Sources/VungRuntime/README.md) Checking tools never link into the app.
 
 [Architecture](ARCHITECTURE.md) · [Semantics](docs/SEMANTICS.md)
 

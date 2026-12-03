@@ -16,6 +16,10 @@ precondition(ModalExample.progress(machine.state)?.value == 0.5)
 
 For a guarded model, `ModelRuntime` owns the state and `dispatch` returns the outcome. An accepted step is committed before you receive its effect requests. [Guarded models](../VungIR/README.md)
 
+- `dispatch` returns `.accepted`, `.blocked`, `.invalidEvent` or `.trap`. Only an accepted event changes the state.
+- An accepted step carries the effects the rule asked for. Your code performs them and reports what happened as a new event. The model never does I/O itself.
+- Keep one owner for the runtime, such as a main-actor object, so events are handled one at a time.
+
 ```swift
 import VungIR
 import VungRuntime
