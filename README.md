@@ -120,6 +120,8 @@ The script requires `PROVED` from Lean and Z3 for both suites and for the standa
 | Product | Use it to |
 | --- | --- |
 | [VungCore](Sources/VungCore/README.md) | Declare finite states, actions, transitions and typed projections. |
+| [VungIR](Sources/VungIR/README.md) | Declare typed fields, parameterized events, guarded rules and effects as data. |
+| [VungLaws](Sources/VungLaws/README.md) | State invariants, pre/post conditions and recovery over model fields. |
 | [VungRuntime](Sources/VungRuntime/README.md) | Dispatch actions through a state-owning machine. |
 | [VungLogic](Sources/VungLogic/README.md) | Define independent laws over states, edges and fixed action sequences. |
 | [VungFlow](Sources/VungFlow/README.md) | Represent a single active destination. |

@@ -49,6 +49,8 @@ jobs:
         run: swift run --package-path Tools vung check modal --all
       - name: Checkout verification
         run: swift run --package-path Tools vung check checkout --all
+      - name: Guarded checkout verification
+        run: swift run --package-path Tools vung check checkout-guarded --all
   proofs:
     runs-on: ubuntu-24.04
     container: swift:6.0

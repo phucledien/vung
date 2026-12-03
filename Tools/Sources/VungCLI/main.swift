@@ -1,6 +1,7 @@
 import Foundation
 import VungCore
 import VungExplorer
+import VungIR
 import VungLean
 import VungLogic
 import VungModalExample
@@ -159,7 +160,9 @@ func run(_ arguments: [String]) throws -> Int32 {
                          [--max-depth N] [--max-states N] [--timeout SECONDS]
                          [--model-file PATH] [--replay-dir PATH] [--artifact-dir PATH]
                          [--changed | --fresh] [--cache-dir PATH] [--report PATH]
-               vung export modal|checkout
+               vung check checkout-guarded [--all | --law ID] [--max-depth N] [--max-states N]
+                         [--model-file PATH] [--replay-dir PATH]
+               vung export modal|checkout|checkout-guarded
                vung recover checkout [--model-file PATH] [--max-states N]
                vung replay PATH
                vung prove primitives --backend lean|z3 [--law ID]
@@ -176,6 +179,11 @@ func run(_ arguments: [String]) throws -> Int32 {
     switch (arguments[0], arguments[1]) {
     case ("recover", "checkout"):
         return try recoverCheckout(arguments.dropFirst(2))
+    case ("check", "checkout-guarded"):
+        return try checkGuarded(CheckOptions(arguments.dropFirst(2)), baseline: GuardedCheckout.spec,
+                                laws: GuardedCheckout.laws)
+    case ("export", "checkout-guarded") where arguments.count == 2:
+        try printCanonical(GuardedCheckout.spec)
     case ("check", "modal"), ("audit", "modal"):
         return try modal().check(CheckOptions(arguments.dropFirst(2), audit: arguments[0] == "audit"))
     case ("check", "checkout"), ("audit", "checkout"):
@@ -202,8 +210,12 @@ func run(_ arguments: [String]) throws -> Int32 {
             struct Law: Decodable { let id: String }
             let law: Law?
             let modelId: String?
+            let semantics: String?
         }
         let header = try JSONDecoder().decode(Header.self, from: data)
+        if header.semantics == VungIRSemantics.version {
+            return try replayGuarded(data, laws: GuardedCheckout.laws)
+        }
         if let modelID = header.modelId {
             switch modelID {
             case "checkout": return try checkout().replayInterchange(data, directory: file.deletingLastPathComponent())

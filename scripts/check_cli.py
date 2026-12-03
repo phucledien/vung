@@ -290,4 +290,35 @@ if args.with_proofs:
             for law in primitives:
                 validate_artifact(law["proof"]["artifact"], law["proof"]["artifactHash"])
 
+# Guarded models: the model is a JSON document, so a bug is injected by editing it.
+guarded = json.loads(run(["check", "checkout-guarded", "--all"], 0).stdout)
+assert [law["law"] for law in guarded] == [
+    "checkout.quantity", "checkout.active-request", "checkout.single-receipt",
+    "checkout.nonempty-order", "checkout.stale-reply", "checkout.recover",
+]
+assert all(law["status"] == "EXHAUSTIVE" and law["semantics"] == "guarded-v1" and law["visitedStates"] == 120 and
+           law["activations"] > 0 and law["acceptedTransitions"] + law["blockedEvents"] == 120 * 13 for law in guarded)
+assert json.loads(run(["check", "checkout-guarded", "--max-states", "5"], 2).stdout)["status"] == "UNKNOWN"
+assert json.loads(run(["check", "checkout-guarded", "--max-depth", "1"], 2).stdout)["status"] == "BOUNDED"
+for backend in ["lean", "z3"]:
+    assert json.loads(run(["check", "checkout-guarded", "--backend", backend], 2).stdout)["status"] == "UNSUPPORTED"
+guarded_model = json.loads(run(["export", "checkout-guarded"], 0).stdout)
+with TemporaryDirectory() as directory:
+    folder = Path(directory)
+    reply = next(rule for rule in guarded_model["transitions"] if rule["id"] == "reply-success")
+    reply["guard"] = {"param": "succeeded"}
+    (folder / "stale.json").write_bytes(canonical(guarded_model) + b"\n")
+    options = ["--model-file", str(folder / "stale.json"), "--replay-dir", directory]
+    refuted = json.loads(run(["check", "checkout-guarded", "--law", "checkout.stale-reply", *options], 1).stdout)
+    assert refuted["status"] == "REFUTED" and refuted["counterexample"][-1]["id"] == "reply"
+    replayed = json.loads(run(["replay", str(folder / refuted["replayFile"])], 0).stdout)
+    assert replayed["status"] == "REFUTED" and replayed["events"] == refuted["counterexample"]
+    witness = json.loads((folder / refuted["replayFile"]).read_bytes())
+    witness["events"] = witness["events"][:-1]
+    (folder / "short.json").write_bytes(canonical(witness) + b"\n")
+    run(["replay", str(folder / "short.json")], 2)
+    reply["guard"] = {"op": "pow", "args": []}
+    (folder / "opcode.json").write_bytes(canonical(guarded_model) + b"\n")
+    run(["check", "checkout-guarded", "--model-file", str(folder / "opcode.json")], 2)
+
 print("CLI contract passed for both suites, bounds, canonical export, interchange reports, replay, and incremental audit.")

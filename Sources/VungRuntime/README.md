@@ -14,4 +14,17 @@ precondition(machine.state == .closingHalf)
 precondition(ModalExample.progress(machine.state)?.value == 0.5)
 ```
 
+For a guarded model, `ModelRuntime` owns the state and `dispatch` returns the outcome. An accepted step is committed before you receive its effect requests. [Guarded models](../VungIR/README.md)
+
+```swift
+import VungIR
+import VungRuntime
+import VungWorkbenchExample
+
+var runtime = ModelRuntime(model: try GuardedCheckout.model())
+for event in ["add", "openCart", "forward", "forward"] { runtime.dispatch(Event(event)) }
+guard case .accepted(let step) = runtime.dispatch(Event("submit")) else { fatalError() }
+precondition(step.effects == [EffectRequest("requestPayment", ["generation": 1])])
+```
+
 `send` returns the new state and propagates domain errors. `Machine` is a value type. Keep the live instance under one owner for sequential dispatch. In SwiftUI, use the main-actor store to publish the result to views. [SwiftUI store](../VungSwiftUI/README.md) · [Execution semantics](../../docs/SEMANTICS.md)
