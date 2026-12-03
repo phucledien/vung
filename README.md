@@ -4,329 +4,191 @@
 
 # Vung
 
-Vung (Vietnamese **vững**, "steadfast") is an experimental Swift toolkit that checks how an app behaves before it ships. You describe what the user can do as a small model and write down the rules that must always hold. Vung tries every possible sequence of events to find one that breaks a rule, and your app runs that same model.
+Vung (Vietnamese **vững**, "steadfast") is a Swift toolkit for building apps with coding agents and knowing the result is right. You state what must always be true. The agent writes the behaviour as a small model. Vung tries every possible sequence of events against your rules, and the app runs that same model.
 
-It is aimed at code written with AI agents. An agent can produce an app that compiles and passes its tests while still letting a late network reply overwrite a newer order. Vung finds that sequence and hands it back as a trace you can replay.
+Tests only cover the cases someone thought of. An agent can ship code that compiles and passes them while a late network reply still overwrites a newer order. Vung finds that sequence and hands it back as a trace you can replay.
 
-> **Status: early and experimental.** Checking logic and flow works today. Layout and motion checks, SwiftUI integration and real proofs are not finished. [What works and what does not](#what-works-today)
+> Don't teach AI to write arbitrary code and then verify it. Give AI a programming environment where correctness can be established by construction.
+
+That is the goal. Today Vung checks logic and flow exhaustively; layout, motion and solver proofs are in progress. [Status and plan](PLAN.md)
+
+## How it works
+
+![Unrestricted Swift surrounds a verified boundary. Inside it, Logic and Flow are checked today; Layout and Motion are planned.](assets/boundary.svg)
+
+The agent stays free where mistakes are cheap: networking, styling, logging. Behaviour that must not go wrong lives in a core it cannot get wrong silently.
+
+![A model written by the agent and laws approved by a human meet in a typed IR, which feeds verification and the runtime.](assets/architecture.svg)
+
+- **Model.** State, events and rules, written as data by the agent.
+- **Laws.** What must always hold, written apart from the model and approved by you.
+- **One representation.** The checker and the app read the same model, so what was checked is what runs. Checking tools never link into the app.
+
+[Architecture](ARCHITECTURE.md) · [Semantics](docs/SEMANTICS.md)
+
+## Hand it to your agent
+
+Paste this into Claude Code, Codex or any coding agent, in the repository of your Swift package.
+
+```text
+Use Vung (https://github.com/phucledien/vung) to specify and check this app's
+behaviour before writing UI code.
+
+1. Clone vung into .vung/ and add .vung/ to .gitignore. Read .vung/README.md,
+   .vung/Sources/VungIR/README.md and .vung/Sources/VungLaws/README.md.
+2. Add the VungIR, VungLaws and VungRuntime products to Package.swift, plus an
+   executable target "Specs" that writes model.json and laws.json. Start from
+   .vung/Examples/QuickStart.
+3. Ask me what the feature must guarantee. Draft the laws first, each with a
+   one-sentence description, and stop for my approval. Do not write the model
+   until I approve them.
+4. Write the model as a ModelSpec, then run:
+   swift run Specs
+   swift run --package-path .vung/Tools vung check-model model.json laws.json --all --replay-dir replays
+5. On REFUTED, read the counterexample and fix the model. Never change, weaken
+   or delete a law to make a check pass. Ask me instead.
+6. BOUNDED, UNKNOWN and UNSUPPORTED mean "not checked". Report every law's
+   status exactly as printed.
+7. Drive the app from ModelRuntime. Keep networking, storage and styling
+   outside the model, as effects.
+```
 
 ## Quick start
 
-You need Swift 6 on macOS or Linux. The example is a sign-in screen that locks after three failed attempts.
+You need Swift 6 on macOS or Linux. To watch it run before touching your own code:
 
 ```sh
-git clone https://github.com/phucledien/vung.git
-cd vung
+git clone https://github.com/phucledien/vung.git && cd vung
 swift run --package-path Examples/QuickStart
 swift run --package-path Tools vung check-model login.model.json login.laws.json --all
 ```
 
-The first `swift run` executes the example and writes its model and laws as JSON. The second checks them. Each of the three laws reports `EXHAUSTIVE`: 8 reachable states, 9 accepted transitions, every event tried in every state.
+![Three scenes: sign-in rules and laws, all three laws reported exhaustive, then one deleted update refuted with a six-event counterexample.](assets/quick-start.gif)
 
-![Three scenes: the sign-in rules and laws as data, all three laws reported exhaustive, then one deleted update refuted with a six-event counterexample.](assets/quick-start.gif)
+The picture is drawn from the checker's real output for this example. [Example source](Examples/QuickStart/Sources/QuickStart/README.md) · [Renderer](scripts/ReadmeAssets/Sources/VungReadmeAssets/README.md)
 
-The picture is generated by running the checker on this example. [Renderer](scripts/ReadmeAssets/Sources/VungReadmeAssets/README.md)
-
-### The whole example
-
-This is [Examples/QuickStart/Sources/QuickStart/main.swift](Examples/QuickStart/Sources/QuickStart/main.swift), unabridged.
+### 1. Add the package
 
 ```swift
-import Foundation
-import VungIR
-import VungLaws
-import VungRuntime
-
-// 1. The model: what the user can do, as data.
-let screen = Expr.state("screen")
-let failures = Expr.state("failures")
-
-let login = ModelSpec(
-    id: "login",
-    state: [
-        StateDecl("screen", .enumeration(["form", "loading", "home", "locked"]), initial: "form"),
-        StateDecl("failures", .int(min: 0, max: 3), initial: 0),
-    ],
-    events: [
-        EventDecl("submit"),
-        EventDecl("result", [ParameterDecl("ok", .bool)]),
-    ],
-    effects: [EffectDecl("signIn")],
-    transitions: [
-        Transition("submit", on: "submit", when: screen .== .tag("form"),
-                   set: ["screen": .tag("loading")], emit: [Emit("signIn")]),
-        Transition("success", on: "result", when: (screen .== .tag("loading")) && .param("ok"),
-                   set: ["screen": .tag("home"), "failures": 0]),
-        Transition("failure", on: "result", when: (screen .== .tag("loading")) && !.param("ok") && failures < 2,
-                   set: ["screen": .tag("form"), "failures": failures + 1]),
-        Transition("lock", on: "result", when: (screen .== .tag("loading")) && !.param("ok") && failures >= 2,
-                   set: ["screen": .tag("locked"), "failures": failures + 1]),
-    ]
-)
-
-// 2. The laws: what must always be true, written separately from the rules.
-let laws: [Law] = [
-    .invariant("login.lockout", "The account is locked exactly when three sign-ins have failed.",
-               (screen .== .tag("locked")) .== (failures .== 3)),
-    .prePost("login.home-needs-success", "Only a successful result opens the home screen.", on: "result",
-             .implies(.next("screen") .== .tag("home"), .param("ok"))),
-    .canReach("login.no-dead-end", "A pending sign-in can always finish.",
-              from: screen .== .tag("loading"), to: screen .!= .tag("loading")),
-]
-
-// 3. The app runs the same model.
-var runtime = ModelRuntime(model: try Model(login))
-guard case .accepted(let step) = runtime.dispatch(Event("submit")) else { fatalError() }
-precondition(step.effects == [EffectRequest("signIn")])          // your code performs the sign-in
-runtime.dispatch(Event("result", ["ok": true]))                  // and reports the result as an event
-precondition(runtime.state["screen"] == "home")
-precondition(runtime.dispatch(Event("submit")) == .blocked)      // no rule allows it here: nothing changes
-
-// 4. Write both as JSON for the checker.
-let encoder = JSONEncoder()
-encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-try encoder.encode(login).write(to: URL(fileURLWithPath: "login.model.json"))
-try encoder.encode(laws).write(to: URL(fileURLWithPath: "login.laws.json"))
-print("Wrote login.model.json and login.laws.json")
-```
-
-Four things happen in it:
-
-1. **Model.** State fields, events and guarded rules, all as data. `screen .== .tag("form")` builds an expression; it does not compare anything yet. Use `.==` and `.!=` for equality and the usual `&&`, `||`, `!`, `<`, `+` for the rest.
-2. **Laws.** What must be true, written apart from the rules: an invariant, a condition on one kind of event, and "this state can always be left".
-3. **Run.** The app sends events to the same model. A rule can ask for an effect such as `signIn`; your code performs it and reports the result as another event.
-4. **Check.** The explorer visits every reachable state and tries every event in each.
-
-### See it catch a bug
-
-In the `lock` rule, delete `"failures": failures + 1`, so the screen locks without counting the last failure. Run both commands again, adding `--replay-dir replays` to the second.
-
-```json
-{
-  "law": "login.lockout",
-  "status": "REFUTED",
-  "reason": "Reachable state violates the invariant.",
-  "violatingState": { "failures": 2, "screen": "locked" },
-  "replayFile": "login.lockout.replay.json"
-}
-```
-
-The `counterexample` field lists the shortest way there: `submit` then a failed `result`, three times. The command exits with code 1, so it fails a CI job. To run the trace against the real runtime:
-
-```sh
-swift run --package-path Tools vung replay replays/login.lockout.replay.json --laws login.laws.json
-```
-
-### Use it in your own package
-
-```swift
-// Package dependencies
 .package(url: "https://github.com/phucledien/vung.git", branch: "main")
 
-// Target dependencies
-.product(name: "VungIR", package: "vung"),
-.product(name: "VungLaws", package: "vung"),
-.product(name: "VungRuntime", package: "vung")
+// pick the products you need
+.product(name: "VungIR", package: "vung"),       // models
+.product(name: "VungLaws", package: "vung"),     // laws
+.product(name: "VungRuntime", package: "vung"),  // run a model in the app
+.product(name: "VungLayout", package: "vung"),
+.product(name: "VungMotion", package: "vung"),
 ```
 
-Write your model and laws as in the example, encode them with `JSONEncoder`, and point `vung check-model` at the two files. The `vung` tool is not installable on its own yet, so run it from a clone: `swift run --package-path path/to/vung/Tools vung check-model …`.
+### 2. Write the spec
 
-## Which module for what
+The snippets are from the sign-in example: a screen that locks after three failed attempts. [Whole file](Examples/QuickStart/Sources/QuickStart/main.swift)
 
-Start from the question you want answered.
+**Model.** Fields, events and guarded rules.
 
-| You want to know | Use | How it is checked today |
-| --- | --- | --- |
-| **Logic.** Can the state ever be wrong? | `VungIR` + `VungLaws`, with `.invariant` and `.prePost` laws | Every reachable state, by the explorer |
-| **Flow.** Can the user get stuck, or reach a screen they should not? | The same two, with the screen as an enum field and a `.canReach` law. `VungFlow` turns the state into one active destination. | Every reachable state, by the explorer |
-| **Async.** Can a late or duplicate reply change the wrong thing? | A reply event that carries its attempt number, plus a `.prePost` law. `VungConcurrency` has a ready-made request slot. | Every reachable state, by the explorer |
-| **UI / Layout.** Does it fit on screen? | `VungLayout` rectangles and containment | The rectangles you give it, in a test or at run time. Not part of a model yet. |
-| **Motion.** Does an animation jump or leave the screen? | `VungMotion` for interruptible and exact linear motion, `Vung` for a panel that stays inside its viewport | The samples you ask for. Not part of a model yet. |
+```swift
+StateDecl("screen", .enumeration(["form", "loading", "home", "locked"]), initial: "form"),
+StateDecl("failures", .int(min: 0, max: 3), initial: 0),
 
-Logic, flow and async are one mechanism: a model, laws, and the explorer. Layout and motion are plain Swift helpers for now; bringing them into the model so a law can cover every screen size and every moment of an animation is the main planned work. [Plan](PLAN.md)
+Transition("lock", on: "result", when: (screen .== .tag("loading")) && !.param("ok") && failures >= 2,
+           set: ["screen": .tag("locked"), "failures": failures + 1]),
+```
 
-The four pictures below come from the modal example, which still uses the older table format. [Modal walkthrough](Examples/Modal/Model/README.md)
-
-### Logic
-
-Use it when a value must never go wrong: a balance below zero, two requests in flight, a receipt without a completed order. Write the condition as a law and the explorer looks for any reachable state that breaks it.
+**Logic.** A value that must never go wrong, checked in every reachable state.
 
 ```swift
 .invariant("login.lockout", "The account is locked exactly when three sign-ins have failed.",
            (screen .== .tag("locked")) .== (failures .== 3)),
-.prePost("login.home-needs-success", "Only a successful result opens the home screen.", on: "result",
-         .implies(.next("screen") .== .tag("home"), .param("ok"))),
 ```
 
-An invariant is checked in every state. A pre/post law is checked on every accepted event of one kind and can compare the state before (`.state`) with the state after (`.next`). [Model guide](Sources/VungIR/README.md) · [Law guide](Sources/VungLaws/README.md)
-
-![Logic: one changed edge makes the same dismiss event reach an invalid state.](assets/example-logic.png)
-
-### Flow
-
-Use it for navigation: which screen is showing, and where the user can go from there. Keep the screen as an enum field. A `.canReach` law says a state can always be left, which catches dead ends such as a spinner with no way out.
+**Flow.** No dead ends: a spinner must always have a way out.
 
 ```swift
 .canReach("login.no-dead-end", "A pending sign-in can always finish.",
           from: screen .== .tag("loading"), to: screen .!= .tag("loading")),
 ```
 
-This says a way out exists. It does not say the user or the network will take it. To drive navigation from the state, `VungFlow.ExclusiveRoute` holds zero or one destination. [Flow guide](Sources/VungFlow/README.md)
-
-![Flow: the modal route stays active while the modal reverses and clears after it closes.](assets/example-flow.png)
-
-### Async
-
-Use it when replies can arrive late, twice, or out of order. Give each attempt a number, make the reply event carry it, and write a law that only the live attempt may change anything. The checkout example does this, and the explorer delivers every possible reply in every state.
+**Layout.** Does it fit, edges included? Checked on the rectangles you pass, not from a model yet.
 
 ```swift
-.prePost("checkout.stale-reply", "Only a reply to the live attempt may change the order.", on: "reply",
-         active && (.param("generation") .== generation), assumptions: assumptions),
-```
-
-[Checkout model](Examples/Workbench/Model/README.md) · [Request slot helper](Sources/VungConcurrency/README.md)
-
-### UI / Layout
-
-Use it to check that one rectangle fits inside another, edges included. `IntegralRect` uses checked integers; `Rect` uses `Double` points.
-
-```swift
-import VungLayout
-
 let viewport = IntegralRect(x: 0, y: 0, width: 320, height: 640)!
 let button = IntegralRect(x: 276, y: 40, width: 44, height: 44)!
-let shifted = IntegralRect(x: 280, y: 40, width: 44, height: 44)!
 precondition(viewport.contains(button))
-precondition(!viewport.contains(shifted))
 ```
 
-This checks the rectangles you pass in. It does not yet check a layout across a range of screen sizes, and it says nothing about what SwiftUI actually draws; that needs a test on the device. [Layout guide](Sources/VungLayout/README.md) · [Measuring native views](docs/NATIVE_CONFORMANCE.md)
-
-![Layout: the same panel fits, then crosses the viewport edge when shifted 40 points.](assets/example-layout.png)
-
-### Motion
-
-Use it when an animation can be interrupted. `InterruptibleMotion` starts the new segment from wherever the old one had got to, so nothing jumps.
+**Motion.** An interrupted animation continues from where it was. Checked on the moments you sample, not from a model yet.
 
 ```swift
-import VungMotion
-
-let zero = UnitProgress(0)!
-let one = UnitProgress(1)!
-let opening = InterruptibleMotion(start: zero, target: one, startedAt: 10, duration: 2)!
-let closing = opening.retarget(to: zero, at: 11, fullDuration: 2)!
-precondition(closing.start.value == 0.5 && closing.duration == 1)
-precondition(closing.sample(at: 12) == zero)
+let opening = InterruptibleMotion(start: UnitProgress(0)!, target: UnitProgress(1)!, startedAt: 10, duration: 2)!
+let closing = opening.retarget(to: UnitProgress(0)!, at: 11, fullDuration: 2)!
+precondition(closing.start.value == 0.5)   // no jump
 ```
 
-For a panel that must stay on screen while it moves, `ContainedPanelMotion` in the `Vung` product combines exact linear motion with rectangle containment. These check the moments you sample. Covering the whole path of an animation from a model is not built yet. [Motion guide](Sources/VungMotion/README.md) · [Contained panel](Sources/Vung/README.md)
+### 3. Approve the laws
 
-![Motion: progress holds at 0.5 across two reversals.](assets/example-motion.png)
+Let the agent draft both the laws and the model, but read the laws yourself. Each one carries a plain sentence, so the review is short: is this sentence what I want?
 
-## How it fits together
+- Keep the laws in their own file, such as `Sources/Specs/Laws.swift`.
+- Add that file to `CODEOWNERS` so a change to it needs your review.
+- A failing check is fixed in the model. A law changes only when you change your mind.
 
-![The same typed model feeds the development verifier and Swift runtime. Independent laws feed the verifier, and the runtime drives the native adapter.](assets/architecture.svg)
+Vung does not enforce this approval yet. Your pull request review does.
 
-The model and the laws go to the checker during development. The same model goes into the app. Checking tools live in a separate package and never link into what you ship. [Architecture](ARCHITECTURE.md)
+### 4. Check
 
-## Reading a result
+```sh
+swift run Specs
+swift run --package-path .vung/Tools vung check-model model.json laws.json --all --replay-dir replays
+```
 
-| Status | Meaning | Exit code |
-| --- | --- | --- |
-| `EXHAUSTIVE` | Every reachable state was visited and the law held in all of them. | 0 |
-| `REFUTED` | A sequence of events breaks the law. The report includes the shortest one. | 1 |
-| `BOUNDED` | The depth limit stopped the search. Deeper states are unchecked. Raise `--max-depth`. | 2 |
-| `UNKNOWN` | The state budget ran out, or nothing in the model exercises the law, so the result says nothing. | 2 |
-| `UNSUPPORTED` | The chosen backend cannot check this. | 2 |
+`EXHAUSTIVE` means every reachable state was visited and the law held. `REFUTED` comes with the shortest sequence of events that breaks the law, and `vung replay` runs it through the real runtime. The `vung` tool is not installable on its own yet, which is why it runs from a clone. [Reading a result](Tools/Sources/VungCLI/README.md#reading-a-result)
 
-Three things in a report are easy to misread:
+### 5. Gate CI
 
-- **A result covers the model's declared bounds only.** The sign-in model allows at most three failures; the checkout allows three items and two payment attempts. Nothing is claimed beyond them.
-- **A blocked event is normal.** If no rule accepts an event in the current state, nothing changes. The report counts these separately from accepted transitions.
-- **A model that can break itself is refuted.** If a rule computes a value outside a field's declared range, or two rules accept the same event at once, the explorer reports it against whichever law you were checking.
+The command exits 0 only when every law holds, 1 when one is refuted and 2 when something could not be checked.
 
-[Full semantics](docs/SEMANTICS.md) · [JSON format](docs/IR.md) · [CLI guide](Tools/Sources/VungCLI/README.md)
-
-## Using the model in an app
-
-`ModelRuntime` owns the state. Send it events; render from `runtime.state`.
-
-- `dispatch` returns `.accepted`, `.blocked`, `.invalidEvent` or `.trap`. Only an accepted event changes the state.
-- An accepted step carries the effects the rule asked for, such as `signIn` above. Your code performs them and reports what happened as a new event. The model never does I/O itself.
-- Keep one owner for the runtime, such as a main-actor object, so events are handled one at a time.
-
-[Runtime guide](Sources/VungRuntime/README.md) · [Model guide](Sources/VungIR/README.md) · [Law guide](Sources/VungLaws/README.md)
-
-## What works today
-
-| Area | State |
-| --- | --- |
-| Models and laws as data, with JSON export | Works. Fields can be booleans, bounded integers and enums. |
-| Explorer, counterexamples, replay | Works. |
-| Checking your own model | Works through `vung check-model`, run from a clone of this repository. The tool is not installable on its own yet. |
-| Running a model in an app | `ModelRuntime` works. The SwiftUI store and both example apps still use an older table format (below). |
-| Layout and motion | Standalone Swift helpers exist. They are not part of a model yet, so no law about geometry or animation can be checked on the new format. |
-| Lean and Z3 | Not available for the new format. See [below](#what-lean-and-z3-check-today). |
-| Time, fairness, records, collections | Not built. |
-
-### Two formats during migration
-
-The repository is moving from an older format to the one shown above.
-
-| | Guarded models (`guarded-v1`, shown above) | Finite table (legacy, pending removal) |
-| --- | --- | --- |
-| Model | Typed fields, events with parameters, guarded rules, effects. All data. | A flat state × action table. The old checkout table is enumerated from a hand-written Swift `switch`. |
-| Checked today | The checkout (six laws) and any model you pass to `check-model`. | The modal (six laws) and the old checkout (five laws plus recovery). |
-| Executed by the example apps | Not yet. | Yes. |
-| Cache, `--report`, `audit` | Not yet. | Yes. |
-
-Moving the apps over and deleting the table are the next steps. Write new models in the guarded format only. [Implementation plan](PLAN.md)
-### What Lean and Z3 check today
-
-`--backend lean` and `--backend z3` report `UNSUPPORTED` for guarded models.
-
-On the legacy `modal` and `checkout` suites they run and print `PROVED`. Read that narrowly. The Swift explorer evaluates the law on every row of the table and writes a true or false flag per row. Lean or Z3 then confirms the listed rows are closed under the listed transitions and that every flag is true. The backend never sees the law or the model's rules, so this is not a proof of the law, and it adds little beyond `EXHAUSTIVE`.
-
-`vung prove primitives --backend lean|z3` checks two standalone theorems about linear interpolation and rectangle containment. They are real results, but nothing connects them to a model yet. [Lean backend](Tools/Sources/VungLean/README.md) · [Z3 backend](Tools/Sources/VungSMT/README.md) · [Evidence policy](docs/PROOF_POLICY.md)
+```yaml
+# .github/workflows/vung.yml
+name: vung
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: phucledien/vung, path: .vung }
+      - run: swift run Specs
+      - run: swift run --package-path .vung/Tools vung check-model model.json laws.json --all
+```
 
 ## Packages
 
-Runtime libraries, selectable one by one:
+Each product can be imported on its own. Follow a link for its guide and examples.
 
-| Product | Use it to |
-| --- | --- |
-| [VungCore](Sources/VungCore/README.md) | Legacy finite table: states, actions, transitions and typed projections. |
-| [VungIR](Sources/VungIR/README.md) | Declare typed fields, parameterized events, guarded rules and effects as data. |
-| [VungLaws](Sources/VungLaws/README.md) | State invariants, pre/post conditions and recovery over model fields. |
-| [VungRuntime](Sources/VungRuntime/README.md) | Dispatch events through a state-owning runtime (`ModelRuntime`), or legacy actions through `Machine`. |
-| [VungLogic](Sources/VungLogic/README.md) | Legacy laws over finite-table states, edges and fixed action sequences. |
-| [VungFlow](Sources/VungFlow/README.md) | Represent a single active destination. |
-| [VungLayout](Sources/VungLayout/README.md) | Check rectangle dimensions and containment. |
-| [VungMotion](Sources/VungMotion/README.md) | Sample linear motion and retarget an interrupted segment. |
-| [VungConcurrency](Sources/VungConcurrency/README.md) | Match asynchronous replies to the currently active request. |
-| [VungDesign](Sources/VungDesign/README.md) | Use shared interaction sizes, spacing and color contrast calculations. |
-| [VungSwiftUI](Sources/VungSwiftUI/README.md) | Bind a model to native controls on Apple platforms. |
-| [Vung](Sources/Vung/README.md) | Adopt the umbrella product and interpolate a contained panel. |
+| Product | Use it to | Status |
+| --- | --- | --- |
+| [VungCore](Sources/VungCore/README.md) | Legacy finite table: states, actions, transitions and typed projections. | Legacy, pending removal |
+| [VungIR](Sources/VungIR/README.md) | Declare typed fields, parameterized events, guarded rules and effects as data. | Works |
+| [VungLaws](Sources/VungLaws/README.md) | State invariants, pre/post conditions and recovery over model fields. | Works |
+| [VungRuntime](Sources/VungRuntime/README.md) | Dispatch events through a state-owning runtime (`ModelRuntime`), or legacy actions through `Machine`. | Works |
+| [VungLogic](Sources/VungLogic/README.md) | Legacy laws over finite-table states, edges and fixed action sequences. | Legacy, pending removal |
+| [VungFlow](Sources/VungFlow/README.md) | Represent a single active destination. | Swift helper |
+| [VungLayout](Sources/VungLayout/README.md) | Check rectangle dimensions and containment. | Swift helper, not model-checked |
+| [VungMotion](Sources/VungMotion/README.md) | Sample linear motion and retarget an interrupted segment. | Swift helper, not model-checked |
+| [VungConcurrency](Sources/VungConcurrency/README.md) | Match asynchronous replies to the currently active request. | Swift helper |
+| [VungDesign](Sources/VungDesign/README.md) | Use shared interaction sizes, spacing and color contrast calculations. | Outside the checking scope |
+| [VungSwiftUI](Sources/VungSwiftUI/README.md) | Bind a model to native controls on Apple platforms. | Binds the legacy table only |
+| [Vung](Sources/Vung/README.md) | Adopt the umbrella product and interpolate a contained panel. | Umbrella |
 
 Development tools live in a separate package under `Tools/` and never link into an app. [CLI](Tools/Sources/VungCLI/README.md) · [Explorer](Tools/Sources/VungExplorer/README.md) · [Evidence types](Tools/Sources/VungVerification/README.md) · [Lean](Tools/Sources/VungLean/README.md) · [Z3](Tools/Sources/VungSMT/README.md)
 
-## Examples
+## Learn more
 
-| Example | Where to start |
+| | |
 | --- | --- |
-| QuickStart | The sign-in model from the top of this page, in one file. [Source and commands](Examples/QuickStart/Sources/QuickStart/README.md) |
-| Workbench | Cancel a checkout, retry, then deliver the stale reply. The guarded model is checked; the iOS and macOS apps still execute the legacy table. [Run the checkout model](Examples/Workbench/Model/README.md) · [Run the app](Examples/Workbench/README.md) · [Checkout contract](Examples/Workbench/SPEC.md) |
-| Modal | Present, interrupt and reverse a panel using manual ticks. Legacy table only. [Model and pictures](Examples/Modal/Model/README.md) · [Native demo](Examples/Modal/App/Sources/VungModalDemo/README.md) |
+| Examples | [QuickStart](Examples/QuickStart/Sources/QuickStart/README.md) (sign-in) · [Workbench](Examples/Workbench/README.md) (checkout with late replies, [model](Examples/Workbench/Model/README.md), [contract](Examples/Workbench/SPEC.md)) · [Modal](Examples/Modal/Model/README.md) (legacy table, [native demo](Examples/Modal/App/Sources/VungModalDemo/README.md)) |
+| Reference | [CLI](Tools/Sources/VungCLI/README.md) · [Semantics](docs/SEMANTICS.md) · [JSON format](docs/IR.md) · [What a result does and does not prove](docs/PROOF_POLICY.md) |
+| Project | [Status and plan](PLAN.md) · [Architecture](ARCHITECTURE.md) · [Validation record](docs/VALIDATION.md) · [Contributor workflow](docs/AGENT_WORKFLOW.md) · [Benchmarks](benchmarks/README.md) · [MIT license](LICENSE) |
 
-## Contributing
-
-Run these before opening a pull request. The script exercises the real CLI, including injected bugs that must be refuted.
-
-```sh
-swift test
-swift test --package-path Tools
-python3 scripts/check_cli.py
-python3 scripts/check_structure.py
-```
-
-The package declares macOS 14 and iOS 17 as minimums. What was actually run, and on which machines, is in the [validation record](docs/VALIDATION.md). [Implementation plan](PLAN.md) · [Architecture](ARCHITECTURE.md) · [Contributor workflow](docs/AGENT_WORKFLOW.md) · [Benchmarks](benchmarks/README.md) · [MIT license](LICENSE)
+To contribute, run `swift test`, `swift test --package-path Tools`, `python3 scripts/check_cli.py` and `python3 scripts/check_structure.py` before opening a pull request.

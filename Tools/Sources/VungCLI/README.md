@@ -13,7 +13,7 @@ swift run --package-path Tools vung export checkout-guarded > checkout.json
 
 `checkout-guarded` is the `guarded-v1` suite. The default check selects its first law and `--all` selects all six. Each JSON report includes status, scope, semantics, the model, law and assumption digests, bounds, visited states, accepted transitions, blocked events and activations. The baseline reports `EXHAUSTIVE` with 120 states, 294 accepted transitions and 1,266 blocked events. The third command truncates the search and reports `BOUNDED` with exit 2. `--max-states N` sets the state budget; running out reports `UNKNOWN`. The defaults are depth 32 and 10,000 states.
 
-To check a candidate, edit the exported JSON and pass it with `--model-file`. The file must keep the model ID and the canonical encoding: compact JSON with sorted keys. Add `--replay-dir DIR` to write `<law>.replay.json` for a refuted law, then run `vung replay DIR/<law>.replay.json`. Replay rechecks the digests, requires the law to be one the suite declares, and runs the events through `ModelRuntime`. [Walkthrough](../../../README.md#3-break-the-model-and-replay-the-counterexample) · [Format](../../../docs/IR.md)
+To check a candidate, edit the exported JSON and pass it with `--model-file`. The file must keep the model ID and the canonical encoding: compact JSON with sorted keys. Add `--replay-dir DIR` to write `<law>.replay.json` for a refuted law, then run `vung replay DIR/<law>.replay.json`. Replay rechecks the digests, requires the law to be one the suite declares, and runs the events through `ModelRuntime`. [Walkthrough](../../../Examples/QuickStart/Sources/QuickStart/README.md) · [Format](../../../docs/IR.md)
 
 This suite supports fresh explorer checks only. `--backend lean` and `--backend z3` report `UNSUPPORTED` with exit 2. `--changed`, `--report` and `vung audit checkout-guarded` are rejected with exit 2.
 
@@ -29,6 +29,25 @@ swift run --package-path Tools vung replay replays/LAW_ID.replay.json --laws LAW
 ```
 
 It accepts `--all`, `--law`, `--max-depth`, `--max-states` and `--replay-dir`. Replay needs `--laws` so that a trace cannot bring its own requirement. [Complete example](../../../README.md#quick-start)
+
+## Reading a result
+
+| Status | Meaning | Exit code |
+| --- | --- | --- |
+| `EXHAUSTIVE` | Every reachable state was visited and the law held in all of them. | 0 |
+| `REFUTED` | A sequence of events breaks the law. The report includes the shortest one. | 1 |
+| `BOUNDED` | The depth limit stopped the search. Deeper states are unchecked. Raise `--max-depth`. | 2 |
+| `UNKNOWN` | The state budget ran out, or nothing in the model exercises the law, so the result says nothing. | 2 |
+| `UNSUPPORTED` | The chosen backend cannot check this. | 2 |
+
+Three things in a report are easy to misread:
+
+- **A result covers the model's declared bounds only.** The sign-in model allows at most three failures; the checkout allows three items and two payment attempts. Nothing is claimed beyond them.
+- **A blocked event is normal.** If no rule accepts an event in the current state, nothing changes. The report counts these separately from accepted transitions.
+- **A model that can break itself is refuted.** If a rule computes a value outside a field's declared range, or two rules accept the same event at once, the explorer reports it against whichever law you were checking.
+
+
+[Full semantics](../../../docs/SEMANTICS.md)
 
 ## Check a legacy suite
 
@@ -66,3 +85,11 @@ For the legacy suites, a Lean or Z3 check reports `PROVED` when the backend acce
 ## Benchmark
 
 Run `swift run --package-path Tools vung benchmark` for the synthetic explorer benchmark. It repeats a small modal law with 10, 100 and 1,000 distinct obligation IDs, and times cold checking with writes, warm reads with integrity checks, and fresh checking. Timing begins after key construction. The recorded debug run was fastest when rechecking this small graph. [Debug timings and host](../../../docs/VALIDATION.md#synthetic-explorer-benchmark) · [Release measurements and commands](../../../benchmarks/README.md)
+
+## What Lean and Z3 check today
+
+`--backend lean` and `--backend z3` report `UNSUPPORTED` for guarded models.
+
+On the legacy `modal` and `checkout` suites they run and print `PROVED`. Read that narrowly. The Swift explorer evaluates the law on every row of the table and writes a true or false flag per row. Lean or Z3 then confirms the listed rows are closed under the listed transitions and that every flag is true. The backend never sees the law or the model's rules, so this is not a proof of the law, and it adds little beyond `EXHAUSTIVE`.
+
+`vung prove primitives --backend lean|z3` checks two standalone theorems about linear interpolation and rectangle containment. They are real results, but nothing connects them to a model yet. [Lean backend](../VungLean/README.md) · [Z3 backend](../VungSMT/README.md) · [Evidence policy](../../../docs/PROOF_POLICY.md)
