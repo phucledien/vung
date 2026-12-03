@@ -1,38 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="470" viewBox="0 0 1120 470" role="img" aria-labelledby="title desc">
-  <title id="title">One executable model. Two paths.</title>
-  <desc id="desc">Independent laws and typed IR feed development verification. The same IR feeds the Swift runtime and SwiftUI adapter. Optional Lean and Z3 backends check supported obligations. Native UI tests measure separate observations.</desc>
-  <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L7 4L0 8" fill="none" stroke="#79bba0" stroke-width="1.3"/></marker></defs>
-  <rect width="1120" height="470" rx="20" fill="#101f1c"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
-    <text x="40" y="46" font-size="23" font-weight="650" fill="#edf7f0">One executable model. Two paths.</text>
-    <text x="40" y="74" font-size="14" fill="#95b7a6">Shared semantics reduce drift. Evidence still has a scope.</text>
-    <g fill="none" stroke="#79bba0" stroke-width="2" marker-end="url(#arrow)">
-      <path d="M318 150H410"/><path d="M318 300H365V188H410"/><path d="M318 300H410"/>
-      <path d="M710 166H800"/><path d="M710 310H800"/>
-    </g>
-    <rect x="40" y="115" width="278" height="80" rx="12" fill="#213b31" stroke="#416553"/>
-    <text x="60" y="147" font-size="18" font-weight="600" fill="#dbeddf">Independent laws</text>
-    <text x="60" y="173" font-size="14" fill="#9db9a9">What must hold?</text>
-    <rect x="40" y="245" width="278" height="110" rx="12" fill="#1f4937" stroke="#69b894"/>
-    <text x="60" y="281" font-size="20" font-weight="650" fill="#d8ffe6">Executable typed IR</text>
-    <text x="60" y="308" font-size="14" fill="#b7dcc6">How does the system behave?</text>
-    <text x="60" y="334" font-size="13" fill="#8cc3a4">Finite transition table and typed projections</text>
-    <rect x="410" y="115" width="300" height="105" rx="12" fill="#213b31" stroke="#416553"/>
-    <text x="430" y="147" font-size="18" font-weight="600" fill="#dbeddf">Development verification</text>
-    <text x="430" y="174" font-size="14" fill="#9fe0ba">Finite-state explorer</text>
-    <text x="430" y="199" font-size="13" fill="#9db9a9">Optional Lean and Z3 checks</text>
-    <rect x="410" y="260" width="300" height="95" rx="12" fill="#213b31" stroke="#416553"/>
-    <text x="430" y="294" font-size="18" font-weight="600" fill="#dbeddf">Swift runtime</text>
-    <text x="430" y="323" font-size="14" fill="#9db9a9">Executes the same transition semantics</text>
-    <rect x="800" y="115" width="280" height="105" rx="12" fill="#242f28" stroke="#7c7850"/>
-    <text x="820" y="147" font-size="18" font-weight="600" fill="#f0dfac">Scoped evidence</text>
-    <text x="820" y="175" font-size="14" fill="#cccaab">Status · assumptions · bounds</text>
-    <text x="820" y="199" font-size="13" fill="#9db9a9">Counterexamples when a law fails</text>
-    <rect x="800" y="260" width="280" height="95" rx="12" fill="#213b31" stroke="#416553"/>
-    <text x="820" y="294" font-size="18" font-weight="600" fill="#dbeddf">Native SwiftUI adapter</text>
-    <text x="820" y="323" font-size="14" fill="#9db9a9">Model-driven state and observations</text>
-    <path d="M40 393H1080" stroke="#314b3f"/>
-    <text x="40" y="427" font-size="14" fill="#98b6a5">Production stays solver-free.</text>
-    <text x="1080" y="427" text-anchor="end" font-size="14" fill="#98b6a5">Native tests measure geometry and exercise controls.</text>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="800" viewBox="0 0 1120 800" role="img" aria-labelledby="title desc">
+<title id="title">Vung architecture</title>
+<desc id="desc">An executable model written by the agent and independent laws approved by a human meet in a typed IR. The IR feeds verification and the runtime. Verification gates CI; the runtime drives native adapters on iOS and macOS. Lean and Z3 for the new format, code generation, proof audit and cache, and a Swift server target are planned.</desc>
+<rect width="1120" height="800" rx="20" fill="#101f1c"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<g fill="none" stroke="#79bba0" stroke-width="2"><path d="M305 150V185H815V150"/><path d="M560 185V215"/><path d="M560 325V355"/><path d="M305 385V355H815V385"/><path d="M305 495V525"/><path d="M815 495V525"/><path d="M305 635V665H815V635"/><path d="M560 665V690"/></g>
+<rect x="70" y="50" width="470" height="100" rx="12" fill="#213b31" stroke="#416553"/><text x="305" y="96" text-anchor="middle" font-size="20" font-weight="650" fill="#dbeddf">Executable model</text><text x="305" y="122" text-anchor="middle" font-size="14" fill="#9db9a9">Written by the agent</text>
+<rect x="580" y="50" width="470" height="100" rx="12" fill="#213b31" stroke="#416553"/><text x="815" y="96" text-anchor="middle" font-size="20" font-weight="650" fill="#dbeddf">Independent laws</text><text x="815" y="122" text-anchor="middle" font-size="14" fill="#9db9a9">Approved by a human</text>
+<rect x="70" y="215" width="980" height="110" rx="12" fill="#1f4937" stroke="#69b894"/><text x="560" y="266" text-anchor="middle" font-size="23" font-weight="650" fill="#d8ffe6">Typed IR</text><text x="560" y="292" text-anchor="middle" font-size="14" fill="#9db9a9">Explicit semantics · canonical digest</text>
+<rect x="70" y="385" width="470" height="110" rx="12" fill="#213b31" stroke="#416553"/><text x="305" y="424" text-anchor="middle" font-size="20" font-weight="650" fill="#dbeddf">Verification</text><text x="305" y="450" text-anchor="middle" font-size="14" fill="#9db9a9">Explorer: every reachable state</text><text x="305" y="472" text-anchor="middle" font-size="13" fill="#c9b976">Planned: Lean · Z3 on this format</text>
+<rect x="580" y="385" width="470" height="110" rx="12" fill="#213b31" stroke="#416553"/><text x="815" y="424" text-anchor="middle" font-size="20" font-weight="650" fill="#dbeddf">Runtime</text><text x="815" y="450" text-anchor="middle" font-size="14" fill="#9db9a9">Interpreter, same semantics</text><text x="815" y="472" text-anchor="middle" font-size="13" fill="#c9b976">Planned: code generation</text>
+<rect x="70" y="525" width="470" height="110" rx="12" fill="#213b31" stroke="#416553"/><text x="305" y="564" text-anchor="middle" font-size="20" font-weight="650" fill="#dbeddf">CI gate</text><text x="305" y="590" text-anchor="middle" font-size="14" fill="#9db9a9">One exit code per run: 0, 1 or 2</text><text x="305" y="612" text-anchor="middle" font-size="13" fill="#c9b976">Planned: proof audit and cache</text>
+<rect x="580" y="525" width="470" height="110" rx="12" fill="#16261f" stroke="#7c7850" stroke-dasharray="7 6"/><text x="815" y="564" text-anchor="middle" font-size="20" font-weight="650" fill="#d9cf9f">Native adapters</text><text x="815" y="590" text-anchor="middle" font-size="14" fill="#9db9a9">Your Swift code performs the effects</text><text x="815" y="612" text-anchor="middle" font-size="13" fill="#c9b976">Planned: SwiftUI store for this format</text>
+<rect x="70" y="690" width="310" height="54" rx="12" fill="#213b31" stroke="#416553"/><text x="225" y="724" text-anchor="middle" font-size="18" font-weight="650" fill="#dbeddf">iOS</text>
+<rect x="405" y="690" width="310" height="54" rx="12" fill="#213b31" stroke="#416553"/><text x="560" y="724" text-anchor="middle" font-size="18" font-weight="650" fill="#dbeddf">macOS</text>
+<rect x="740" y="690" width="310" height="54" rx="12" fill="#16261f" stroke="#7c7850" stroke-dasharray="7 6"/><text x="895" y="724" text-anchor="middle" font-size="18" font-weight="650" fill="#d9cf9f">Swift server</text>
+<text x="1050" y="778" text-anchor="end" font-size="13" fill="#c9b976">Amber text and dashed boxes are planned, not built.</text></g></svg>

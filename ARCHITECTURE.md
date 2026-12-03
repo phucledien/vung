@@ -95,35 +95,28 @@ theorems. Steps 6 and 7 run on the legacy table: the native Workbench and the
 modal geometry tests exercise `Machine` and the platform adapters, not the
 guarded model.
 
-## Differences from the handover architecture
+## Known structural gaps
 
-Compared with the [proposed package graph](docs/handover/01-architecture.md):
-
-- **VungCore** was meant to hold stable IDs, errors and source locations, with
-  IR depending on it. Here Core is the legacy finite table and VungIR has no
-  dependencies. There is no source-location type.
-- **Domain products** (Logic, Flow, Layout, Motion, Concurrency) were meant to
-  build on IR, Runtime and Laws. Here they are standalone Swift helpers. None
-  of them produces IR nodes or laws, so their behavior is not part of any
-  verified model.
-- **VungSwiftUI** was meant to depend on Runtime, Layout, Flow and Motion and
-  bind a verified model. Here it depends on Core, Runtime and Design and binds
-  the legacy `Machine`.
-- **VungDesign** is not in the handover.
-- **VungSMT and VungLean** were meant to depend on IR and Laws and lower them.
-  Here they depend only on VungVerification and receive a certificate or a
-  fixed primitive.
-- **VungVerify** (obligation planner, cache, composition, policy) does not
-  exist. The cache lives in VungExplorer and the planning in VungCLI.
-- **VungAppKit and VungServer** are not started.
-- **Repository layout.** There is no `Proofs/` Lake project, no `Specs/`
-  manifest and no `Fixtures/` tree. Lean sources are generated per run.
-  Examples are Modal and Workbench, not CheckoutIOS, WorkspaceMac and
-  ReservationServer. One CI workflow replaces the three proposed.
+- **VungCore** is the legacy finite table. VungIR does not depend on it and has
+  no source-location type.
+- **Domain products** (Logic, Flow, Layout, Motion, Concurrency) are standalone
+  Swift helpers. None of them produces IR nodes or laws, so their behavior is
+  not part of any checked model.
+- **VungSwiftUI** depends on Core, Runtime and Design and binds the legacy
+  `Machine`. It has no store for a guarded model.
+- **VungDesign** is outside the verification scope. Keeping it is an open
+  decision.
+- **VungSMT and VungLean** depend only on VungVerification. They receive a
+  certificate or a fixed primitive, not a model and a law.
+- **No planner target.** The cache lives in VungExplorer and the planning in
+  VungCLI.
+- **No AppKit or server adapters.**
+- **Lean sources are generated per run.** There is no checked-in proof library
+  and no protected law manifest.
 - **Runtime manifest.** Nothing compares a model digest against a build
   manifest at launch, and `ModelRuntime` records no trace.
 
-The order of removal and the open tickets are in the [plan](PLAN.md).
+The order of work is in the [plan](PLAN.md).
 
 ## Scaling and composition
 

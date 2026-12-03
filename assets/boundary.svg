@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="560" viewBox="0 0 1120 560" role="img" aria-labelledby="title desc">
+<title id="title">Where the agent is free and where it is checked</title>
+<desc id="desc">Unrestricted Swift surrounds a verified boundary of explicit contracts and effect interfaces. Inside is the verified core: Logic and Flow are checked today; Layout and Motion are planned.</desc>
+<rect width="1120" height="560" rx="20" fill="#101f1c"/>
+<g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+<text x="40" y="50" font-size="21" font-weight="650" fill="#edf7f0">Unrestricted Swift</text>
+<text x="40" y="76" font-size="14" fill="#95b7a6">Networking, analytics, styling, logging, platform integration</text>
+<rect x="40" y="98" width="1040" height="372" rx="16" fill="#14271f" stroke="#69b894" stroke-width="1.5"/>
+<text x="68" y="138" font-size="19" font-weight="650" fill="#d8ffe6">Verified boundary</text>
+<text x="68" y="162" font-size="14" fill="#95b7a6">Explicit contracts and effect interfaces</text>
+<rect x="68" y="182" width="984" height="268" rx="12" fill="#101f1c" stroke="#314b3f"/>
+<text x="92" y="216" font-size="17" font-weight="650" fill="#dbeddf">Verified core</text>
+<rect x="92" y="234" width="440" height="92" rx="12" fill="#213b31" stroke="#416553"/><text x="312" y="276" text-anchor="middle" font-size="20" font-weight="650" fill="#dbeddf">Logic</text><text x="312" y="302" text-anchor="middle" font-size="14" fill="#9db9a9">State can never be wrong</text>
+<rect x="588" y="234" width="440" height="92" rx="12" fill="#16261f" stroke="#7c7850" stroke-dasharray="7 6"/><text x="808" y="276" text-anchor="middle" font-size="20" font-weight="650" fill="#d9cf9f">Layout</text><text x="808" y="302" text-anchor="middle" font-size="14" fill="#9db9a9">Everything fits on screen</text>
+<rect x="92" y="340" width="440" height="92" rx="12" fill="#213b31" stroke="#416553"/><text x="312" y="382" text-anchor="middle" font-size="20" font-weight="650" fill="#dbeddf">Flow</text><text x="312" y="408" text-anchor="middle" font-size="14" fill="#9db9a9">No dead ends, no wrong screens</text>
+<rect x="588" y="340" width="440" height="92" rx="12" fill="#16261f" stroke="#7c7850" stroke-dasharray="7 6"/><text x="808" y="382" text-anchor="middle" font-size="20" font-weight="650" fill="#d9cf9f">Motion</text><text x="808" y="408" text-anchor="middle" font-size="14" fill="#9db9a9">No jumps, at every moment</text>
+<path d="M40 490H1080" stroke="#314b3f"/>
+<rect x="40" y="510" width="26" height="16" rx="4" fill="#213b31" stroke="#416553"/><text x="76" y="523" font-size="14" fill="#98b6a5">Works today</text>
+<rect x="190" y="510" width="26" height="16" rx="4" fill="#16261f" stroke="#7c7850" stroke-dasharray="5 4"/><text x="226" y="523" font-size="14" fill="#c9b976">Planned</text>
+<text x="1080" y="523" text-anchor="end" font-size="14" fill="#98b6a5">Layout and Motion ship as Swift helpers; they are not model-checked yet.</text>
+</g></svg>

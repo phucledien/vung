@@ -110,8 +110,6 @@ The explorer does not inspect emitted effects, and no law can read them. `EXHAUS
 
 ### What guarded-v1 lacks
 
-Compared with the [proposed semantics](handover/02-semantics.md):
-
 - **Sorts.** No records, optionals, bit vectors or bounded collections.
 - **Numbers.** No rationals or fixed-point values, no `div` or `mod`, no declared rounding. Geometry and motion cannot be expressed, so the modal is not ported.
 - **Derived values.** No `let` bindings or derived fields.

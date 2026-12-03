@@ -35,8 +35,7 @@ swift build --package-path Examples/Modal/App
 ```
 
 For a modal change, check all six laws with `vung check modal --all`, then
-run the relevant mutation and replay. Each open handover ticket links to the
-current implementation. [Handover comparison](HANDOVER.md)
+run the relevant mutation and replay. Open work is listed in the [plan](../PLAN.md).
 
 ## Evidence handoff
 

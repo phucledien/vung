@@ -38,7 +38,7 @@ Swift 6.4.2 in Swift 6 language mode, the macOS 27.2 SDK, the iOS 27.2 Simulator
 runtime, Lean 4.19.0 and Z3 5.4.1. The package declares macOS 14 and iOS 17
 deployment minimums.
 
-## Handover alignment run · 2026-12-03
+## Legacy suites run · 2026-12-03
 
 The local run used the Apple Silicon host and tool versions above. The Swift package suites and CLI ran in debug mode. The benchmark used a separate release build.
 

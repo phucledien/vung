@@ -2,7 +2,8 @@
 
 - `logo.svg`: original V/check monogram, editable vector.
 - `hero.svg`: wordmark and project introduction.
-- `architecture.svg`: shared-model architecture with optional proof backends and separate native tests.
+- `architecture.svg`: model and laws into the typed IR, then verification and runtime. Planned parts are amber or dashed.
+- `boundary.svg`: unrestricted Swift around the verified boundary and core. Layout and Motion are drawn as planned.
 - `quick-start.gif`: the quick start in three scenes, drawn from explorer results for the QuickStart example.
 - `modal-demo.gif`: the verification walkthrough for Logic, UI / Layout, Flow, and Motion.
 - `modal-demo-preview.png`: the static overview frame.
