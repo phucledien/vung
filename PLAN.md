@@ -1,129 +1,68 @@
 # Implementation plan
 
-Implemented milestones have runnable code and inspectable evidence. A partial
-milestone retains the acceptance criteria for its remaining work.
+The plan of record is the design handover v0.1: tickets V-001 to V-018 and milestones M0 to M3. This file tracks those tickets against the code. [Original tickets and acceptance criteria](docs/handover/PLAN-v0.1.md) · [Ticket-by-ticket comparison](docs/HANDOVER.md) · [Validation record](docs/VALIDATION.md)
 
-Use the [handover comparison](docs/HANDOVER.md) to look up the original
-V-001–018 tickets, worked examples and outstanding acceptance criteria. The
-stages below group work by the fragments supported in this repository.
+An earlier version of this file grouped work into "Stage 0–5". Those stages were not part of the handover and are retired.
 
-## Stage 0: Repository and finite modal starter (starter implemented)
+## Where the repository stands
 
-Deliver package boundaries, policies, typed finite tables, a runtime, finite-state
-laws, an explorer, a SwiftUI store and a manual-tick modal demo.
+Two semantics coexist while the code migrates.
 
-Acceptance:
+- **`guarded-v1` is the target.** A model is data: typed state fields, events with typed parameters, guarded rules, simultaneous updates and typed effects. Laws are data over those fields. It arrived on the branch `feat/guarded-ir`. The checkout is ported to it and its six laws close 120 reachable states. [VungIR](Sources/VungIR/README.md) · [VungLaws](Sources/VungLaws/README.md) · [Guarded checkout](Examples/Workbench/Model/GuardedCheckout.swift)
+- **`finite-table-v0` / `finite-projections-v1` is legacy, pending removal.** It is a flat state × action table with no fields, guards, event parameters or effects. The Workbench app, the modal, the cache, the interchange reports and both proof backends still run on it.
 
-- Root, tools and example manifests compile with the tested toolchain.
-- Modal `modal.valid-state` closes 6 reachable states and 18 edges: EXHAUSTIVE.
-- Mutation of the opening-half dismissal reaches invalid; the shortest trace
-  `present, tick, dismiss` is replayed through the production runtime and refuted.
-- Initial-state violations, stuttering, invalid IR, finite numeric input checks,
-  state budgets and depth truncation have tests. Budgets cannot produce PROVED.
-- Native adapter trace and native hosting smoke tests pass on macOS.
-- Lean/Z3 return UNSUPPORTED, unknown CLI options fail, and no production product
-  links tools. Actual execution evidence is recorded in docs/VALIDATION.md.
+Known gaps that the earlier documents understated:
 
-This stage does not prove modal geometry, continuous motion or native UI fidelity.
+1. The legacy checkout is not expressed in IR. A hand-written Swift `switch` (`destination(from:for:)` in [Checkout.swift](Examples/Workbench/Model/Checkout.swift)) is enumerated into the table. Its laws in [CheckoutLaws.swift](Examples/Workbench/Model/CheckoutLaws.swift) are Swift `filter` closures turned into "state is one of these". That breaks the handover rule against Swift callbacks in verified expressions and this repository's rule to keep transitions in executable IR.
+2. Lean and Z3 report `PROVED` for the finite suites, but what they check is a closure certificate. The per-row law truth values in that certificate are computed by the Swift interpreter (`lawHolds` in [Certificates.swift](Tools/Sources/VungExplorer/Certificates.swift)). The backend confirms that the listed rows are closed under the listed transitions. It does not check what the law means or how the model steps. This adds little beyond the explorer's `EXHAUSTIVE`.
+3. The two primitive theorems (linear bounds, rectangle containment) are real Lean and Z3 results. Nothing derives them from a model's motion or layout. The modal's containment law checks three `Double` samples.
+4. Work order drifted. Lean, the cache, VungDesign tokens, benchmarks and README art were built before V-002 and V-003, the foundation of milestone M0.
+5. The guarded checkout is verified, but no app executes it yet. The modal has not been ported, because `guarded-v1` has no fixed-point or rational values for its projections.
 
-## Stage 1: Complete the modal contract (finite laws implemented)
+## Tickets
 
-The model, explorer and evidence pipeline implement the first four tasks. The
-AppKit geometry harness and Workbench UI suites cover part of the native matrix.
+"Done" means every acceptance criterion of the ticket in the handover plan is met. "Partial" means code exists and at least one criterion is open. "Open" means the deliverable is not built.
 
-1. Add typed scalar/Boolean expressions, field projections and edge predicates
-   to the IR. Serialize canonically and reject unsupported constructs.
-2. Move modal progress, geometry, interaction and route projections from Swift
-   functions into that executable IR. Both runtime and backends interpret it.
-3. Express independent cross-domain laws from Examples/Modal/SPEC.md, including
-   valid destination, disabled interaction while transitioning, viewport containment
-   and interruption continuity. Add mutations that break each law independently.
-4. Add per-law JSON reports with model/law/assumption hashes and replay files;
-   keep status and evidence provenance separate.
-5. Build a native modal geometry/input/accessibility harness, as described in
-   docs/NATIVE_CONFORMANCE.md, with measured tolerances and matrix metadata.
+| Ticket | Status | Evidence | What remains |
+| --- | --- | --- | --- |
+| V-001 Bootstrap | Partial | Root and Tools packages, CI jobs for macOS and Linux, a check that no production target reaches a tool. [Workflow](.github/workflows/ci.yml) · [Structure check](scripts/check_structure.py) | Swift versions are not pinned to a patch release. No CI result is recorded for `feat/guarded-ir` and Linux was not run locally. |
+| V-002 Typed IR | Partial | Versioned `ModelSpec`, expression tree, canonical JSON, type checks. Tests reject wrong types, duplicate IDs, unknown opcodes and out-of-sort initial values. [Model](Sources/VungIR/Model.swift) · [Tests](Tests/VungTests/GuardedModelTests.swift) | No golden serialization file and no JSON schema for `guarded-v1`. Overflow and out-of-range values are found at dispatch or by exploration, not by the validator. No source locations. Sorts are bool, bounded int and enum only. |
+| V-003 Transition semantics | Done for `guarded-v1` | `Model.dispatch` returns accepted, blocked, invalid event or trap. Tests cover pre-state updates, blocked events, out-of-sort traps, competing rules, bad payloads and overflow. Effects are returned with the committed step. [Tests](Tests/VungTests/GuardedModelTests.swift) · [Semantics](docs/SEMANTICS.md) | Tidy only: no app executes it yet, and the legacy `FiniteModel.step` with implicit stutter still exists beside it. |
+| V-004 Independent laws | Partial | `Law` with invariant, pre/post and existential reachability scopes, stable IDs, type checking against a model. A law nothing exercises reports `UNKNOWN`. [Law](Sources/VungLaws/Law.swift) | No protected manifest or approval record. Assumptions are plain strings that are hashed but never evaluated, so an empty assumption domain cannot be detected. No owner or requirement reference fields. |
+| V-005 Explorer | Partial | Breadth-first search, shortest trace in event count, depth and state budgets, `EXHAUSTIVE` only when the graph closes. Checks the initial state and every accepted transition. A reachable trap refutes. [Explorer](Tools/Sources/VungExplorer/ModelExplorer.swift) · [Tests](Tools/Tests/VungToolsTests/GuardedCheckoutTests.swift) | Deadlock and terminal states are not distinguished. Cycles are exercised only through the checkout graph; there is no dedicated cycle test for the guarded explorer. |
+| V-006 CLI and replay | Partial | `vung check\|export checkout-guarded`, `vung replay`, exit codes 0, 1 and 2. Replay recomputes the model and law digests and confirms the final violation. [CLI](Tools/Sources/VungCLI/Guarded.swift) · [CLI contract script](scripts/check_cli.py) | No report schema, golden reports or timeout case for the guarded suite. `--report`, `--changed`, the cache and `audit` work only on the legacy suites. `init` and a spec-diff gate do not exist. |
+| V-007 Checkout modal slice | Partial | Guarded checkout with stale reply, cancellation, retry and a generation-carrying reply event. Each of five injected bugs is refuted by its law. [Guarded checkout](Examples/Workbench/Model/GuardedCheckout.swift) | The app still runs the legacy table. The modal is not ported. Focus and hit policies, a controlled transition with linear bounds, and one model that links payment to the sheet are not built. |
+| V-008 Layout and SMT | Partial | Inclusive rectangle containment in Swift and two primitive obligations checked by Z3. [Layout](Sources/VungLayout/README.md) · [Z3](Tools/Sources/VungSMT/README.md) | No lowering from a model to SMT-LIB. No geometry in `guarded-v1`. Piecewise layout, environment bounds, hit-target contracts and witness concretization are not built. The primitives are not connected to any model. |
+| V-009 Motion | Partial | Manual modal ticks, retargeting from the current sample, a reduced-motion snap and exact linear samples in Swift. [Motion](Sources/VungMotion/README.md) | No model-level motion. No virtual clock, duration or interruption semantics in IR. The modal law checks samples, not a continuous path. |
+| V-010 Flow | Partial | `canReach` laws in `guarded-v1` and the legacy `vung recover checkout`. Both are existential. [Recovery tests](Tools/Tests/VungToolsTests/RecoveryTests.swift) | Fairness, cycle or SCC analysis and any liveness claim. |
+| V-011 Effects | Partial | Typed effect declarations. `submit` and `cancel` emit `requestPayment` and `cancelPayment` with the attempt generation. The explorer tries every `reply(generation, succeeded)` in every state, which covers late and duplicate replies. [Guarded checkout](Examples/Workbench/Model/GuardedCheckout.swift) · [Effect test](Tests/VungTests/GuardedModelTests.swift) | No effect driver, pending registry or bounded scheduler. No law reads emitted effects. No adapter integration or controlled Swift concurrency. |
+| V-012 Lean | Partial | Pinned Lean 4.19.0, an axiom audit, generated closure certificates for the legacy suites and two primitive theorems. [Lean adapter](Tools/Sources/VungLean/README.md) | Theorem obligations are not generated from a model and a law (gap 2 above). No proof manifest. No lowering for `guarded-v1`. |
+| V-013 Cache and composition | Partial | Content-addressed explorer cache with corruption checks and a fresh audit, for the legacy suites. [Cache design](docs/CACHING_AND_COMPOSITION.md) | Not available for guarded models. Base-revision affected checks, explainable dependency keys, general assumption discharge and trusted shared-cache reuse remain open. No parallel-write test was found. |
+| V-014 Native iOS demo | Partial | Workbench iOS target with simulator UI tests recorded in the validation record. [Native conformance](docs/NATIVE_CONFORMANCE.md) | It executes the legacy table. Measured checkout-sheet geometry across environments, accessibility focus, an injected virtual clock and native replay remain open. |
+| V-015 macOS workspace demo | Open | A Workbench macOS target exists, but it is not the workspace described in the handover. | Resize, focus restoration, keyboard commands and an interrupted panel, with measured geometry and focus tests. |
+| V-016 Swift server demo | Open | None. The checkout model simulates payment replies locally. | Inventory and reservation service, idempotency, Postgres integration, concurrency tests and stated database assumptions. |
+| V-017 Benchmarks | Partial | A synthetic cache benchmark over the legacy explorer. [Benchmark](benchmarks/README.md) | No workload for guarded models. Broader suites, physical-device frame instrumentation, scaling plots and CI budgets remain open. |
+| V-018 Hardening | Partial | Package guides, a link and boundary check, digest-bound replay. [Structure check](scripts/check_structure.py) · [Review policy](docs/SPEC_POLICY.md) | Source maps, artifact-to-shipping-build binding, an independently reviewed trust and compatibility policy and a release installation matrix remain open. |
 
-Acceptance: each model law either closes its declared finite domain or reports
-its exact bound/limitation. Every injected bug is caught by the intended check.
-The model → runtime → native observations path has reproducible artifacts;
-native tests remain TESTED. No pixel or geometry promise derives from model-only
-success. Verify iOS Simulator separately before claiming iOS support is tested.
+Milestones, read strictly: **M0** (V-001–006) is not complete. **M1** (V-007–011), **M2** (V-012–013) and **M3** (V-014–018) each have partial code that was built ahead of M0.
 
-## Stage 2: Numeric semantics and Z3 (implemented for the declared fragments)
+## Next, in order
 
-Checked Int64 rectangles and exact interpolation use integral endpoints and
-thousandth-point samples. The modal's binary64 projection semantics are separate.
-Z3 checks finite closure certificates and independent exact-real motion and
-containment obligations with emitted, hashed SMT-LIB source.
+1. **Run the app on the guarded checkout.** Move the Workbench app and its tests onto `GuardedCheckout` through `ModelRuntime`, with an effect driver for `requestPayment` and `cancelPayment`. Then delete `Checkout.swift`, `CheckoutLaws.swift` and the finite `checkout` suite. This tidies V-003, V-007 and V-011.
+2. **Port the modal.** Add derived fields with checked fixed-point integers to `guarded-v1` so that progress and panel geometry are IR. This is groundwork for V-008 and V-009. Then delete `FiniteModel`, `FiniteLaw`, `FiniteProjections` and the `finite-*` semantics.
+3. **Move the cache, `--report` interchange and `audit` onto guarded models** (V-006, V-013).
+4. **Real backend lowering.** Generate SMT and Lean obligations from `ModelSpec` and `Law`, not from a truth table computed in Swift (V-008, V-012). Until then the finite-certificate results must not be presented as proofs of a law.
+5. **Protected law manifest and `vung audit --spec-diff`** (V-004, V-006).
+6. **Then** V-009 continuous motion, V-010 fairness, and the V-014 to V-016 examples. The macOS workspace and the Swift server are still unbuilt.
 
-- Choose exact rational / checked fixed-width / explicit floating-point semantics
-  for each expression sort; encode overflow and domain guards.
-- Implement the backend protocol, supported-fragment validation, resource limits,
-  solver version capture and SMT-LIB artifact emission.
-- Establish finite differential fixtures between interpreter and encoding.
-- Add rational linear-motion bounds and rectangle constraints for declared domains.
-
-Acceptance: satisfiable counterexamples replay, unsatisfiable results identify the
-solver trust basis, timeout/unknown/unsupported are preserved, and no sampling test
-is relabeled as continuous-time proof. Use the policy's trust-qualified PROVED
-status only for actually discharged obligations. Test corrupted/mismatched inputs.
-
-## Stage 3: Lean semantics and primitive theorems (implemented for the declared fragments)
-
-Lean 4.19.0 checks reachability preservation on the generated finite relation
-and natural-weight motion and rectangle theorems. The axiom audit is empty for
-accepted artifacts. The Lean source checks the finite truth table supplied by
-the Swift interpreter.
-
-- Pin Lean and library versions; define the IR semantics in Lean.
-- Prove invariant preservation for the finite transition fragment and reusable
-  linear motion / bounded value / exclusive selection contracts as supported.
-- Emit explicit assumptions and replay proofs with the trusted kernel; audit
-  theorem dependencies and axioms. Do not use admitted holes as acceptance.
-- Connect interpreter conformance obligations to the exported semantics.
-
-Acceptance: clean replay from recorded inputs, no unauthorized axioms or holes,
-negative proof fixtures rejected, theorem statements bound to source hashes.
-Runtime correspondence must remain an explicit assumption until independently
-established; a Lean theorem alone does not prove Swift machine code.
-
-## Stage 4: Incremental and compositional verification (local implementation)
-
-Explorer checks have a local content-addressed cache and fresh audit. The
-obligation graph tracks the linear-motion dependency of rectangle containment.
-Swift validates endpoint and numeric prerequisites at composition time.
-Solver evidence is regenerated. Benchmark results are in the validation record.
-
-- Obligation graph, stable canonical IR, content-addressed artifacts, explainable
-  cache keys, `check --changed`, and fresh audit mode.
-- Contract instantiation with assumption discharge, interference checking and
-  cross-domain obligations. Never reuse a proof solely by primitive name.
-
-Acceptance: changes to law, model, assumption, dependency, semantics, tool version,
-flags, bounds, platform or artifact invalidate affected evidence; cold/warm and
-fresh/cached runs agree. Corrupt entries fail closed. Unaffected obligations reuse
-only compatible evidence. Benchmark synthetic 10/100/1000-obligation projects and
-publish measurements before promising performance targets.
-
-## Stage 5: Native and runtime hardening (Workbench examples tested)
-
-The iOS and macOS Workbench exercises a bounded checkout route model with
-generation-checked replies, interruptible motion, an exact layout inspector and
-shared design-system controls. AppKit geometry tests and Xcode UI tests cover
-the cases named in the validation record. The broader release matrix remains
-open.
-
-Expand adaptive layouts, accessibility, safe-area and dynamic-type behavior;
-introduce effect protocols, cancellation and scheduling assumptions deliberately.
-Compare any specialized evaluator/code generator against the reference interpreter.
-
-Acceptance: supported OS/device matrix runs, binary dependency inspection excludes
-verification tools, benchmarks state workloads, UI divergences produce artifacts,
-and release documentation clearly separates model guarantees, runtime evidence,
-native tests, assumptions and unverified behavior.
+Every step keeps the handover rule: each ticket ships with a mutation that fails, or a written reason why none applies.
 
 ## Decisions intentionally left open
 
-Stable public DSL shape, additional exact numeric sorts, richer effect and
-scheduling semantics, remote cache trust and signing, and the release support
-matrix remain open. The existing semantics and evidence scopes are versioned.
+These need the owner. Nothing here is decided.
+
+- **VungDesign.** Design tokens and sRGB contrast are outside the handover scope. The module is a candidate for removal or for moving into the Workbench example.
+- **The restated `checkout.stale-reply`.** On `feat/guarded-ir` the requirement reads "Only a reply to the live attempt may change the order." The legacy text was "A stale reply leaves the order unchanged." The new law is at least as strong: a blocked event changes nothing by construction, and an accepted stale reply is forbidden even if it changed nothing. It is still a specification change and awaits owner review under the [specification policy](docs/SPEC_POLICY.md).
+- **The status word for finite certificates.** The CLI prints `PROVED` for a Lean or Z3 certificate check on the legacy suites. Renaming or removing that status is a code change that belongs with step 4.
+- **Numeric representation for geometry.** The fixed-point scale, rounding rule and overflow policy for step 2.
+- Stable public DSL shape, richer effect and scheduling semantics, remote cache trust and signing, and the release support matrix.

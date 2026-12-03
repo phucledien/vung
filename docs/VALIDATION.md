@@ -1,5 +1,34 @@
 # Validation record
 
+## Guarded IR run · 2026-12-03
+
+Branch `feat/guarded-ir` at commit `4e8a3de`. Apple Silicon, macOS 27.0, Apple Swift 6.4 (swiftlang-6.4.0.34.1), debug build. Lean and Z3 were not installed on this machine, so no proof backend ran in this record.
+
+| Command or observation | Result |
+| --- | --- |
+| `swift test` | 22 tests passed. |
+| `swift test --package-path Tools` | 25 tests, 0 failures, 2 skipped. The skipped tests need Lean and Z3. |
+| `python3 scripts/check_cli.py` | Passed, without `--with-proofs`. |
+| `python3 scripts/check_structure.py` | Passed. 22 package guides reachable and local links resolved. |
+| `vung check checkout-guarded --all` | Six laws `EXHAUSTIVE`. 120 reachable states, 294 accepted transitions and 1,266 blocked events per law (120 states × 13 admissible events). Activations: 120 for each invariant, 24 for `checkout.stale-reply`, 12 for `checkout.recover`. |
+| Differential test against the legacy table | The guarded model reaches exactly the same 120 states as the finite checkout table. [Test](../Tools/Tests/VungToolsTests/GuardedCheckoutTests.swift) |
+| Mutation: drop the generation check from `reply-success` | `REFUTED` by `checkout.stale-reply` with the trace `add`, `openCart`, `forward`, `forward`, `submit`, `reply(generation 2)`. The witness replays through `ModelRuntime`. |
+| Mutation: drop `quantity > 0` from `cart-forward` | `REFUTED` by `checkout.nonempty-order` with the trace `openCart`, `forward`. |
+| Mutation: remove the guard of `add` | A definedness violation after four `add` events, reported as `REFUTED` for every law. |
+| `vung check checkout-guarded --backend lean` and `--backend z3` | `UNSUPPORTED`, exit 2. No lowering exists for `guarded-v1`. |
+
+The legacy explorer counts 1,560 edges for the same 120 states because an unlisted state and action pair stutters and is counted. The guarded explorer does not count a blocked event as an edge. This is a difference in semantics, not in behavior.
+
+`checkout.stale-reply` was restated for the guarded semantics: "Only a reply to the live attempt may change the order." The legacy wording was "A stale reply leaves the order unchanged." The new law is at least as strong: a blocked event changes nothing by construction, and an accepted stale reply is forbidden even if it changed nothing. The restatement awaits owner review.
+
+Not run in this record: Lean and Z3 (including `check_cli.py --with-proofs` and `vung prove primitives`), the Workbench Xcode UI tests, the `Examples/Modal/App` tests, Linux, and CI on this branch.
+
+The Workbench app and the modal still execute the legacy finite table. The guarded checkout is checked but no app runs it yet. The modal has not been ported.
+
+## Environment for the earlier records
+
+The records below were made before the guarded IR branch, on a different toolchain. They are kept unchanged.
+
 Local validation used Apple Silicon macOS 27.0.1, Xcode 27.2 (27B52), Apple
 Swift 6.4.2 in Swift 6 language mode, the macOS 27.2 SDK, the iOS 27.2 Simulator
 runtime, Lean 4.19.0 and Z3 5.4.1. The package declares macOS 14 and iOS 17

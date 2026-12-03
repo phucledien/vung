@@ -22,6 +22,14 @@ checked certificate) in provenance. An SMT `unsat` answer without a replayable
 encoding, version, options and explicit trust basis is insufficient. EXHAUSTIVE
 is a finite-domain result, not a weaker spelling of an unbounded theorem.
 
+PROVED applies to the artifact the backend received. For the legacy finite
+suites that artifact is a closure certificate (provenance method
+`finite-closure-certificate`): the per-row law values in it are computed by the
+Swift interpreter, and Lean or Z3 confirms only that the listed rows are closed
+under the listed transitions with every value true. It is not a proof of the
+law's meaning or of the model's transitions, and must not be presented as one.
+The `guarded-v1` suite has no backend lowering and reports UNSUPPORTED.
+
 Native and unit tests produce TESTED evidence. The explorer reports finite
 results independently from solver and kernel runs. Missing executables and
 unsupported toolchain versions stay visible.
